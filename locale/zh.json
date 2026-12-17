@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "用量额度",
+    "description": "按模型与会话统计 token 用量，支持按星期与时段填写高峰/低峰价格并估算金额。",
+    "detail": "docs/DETAIL.md"
+  }
+}

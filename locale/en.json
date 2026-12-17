@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Usage quota",
+    "description": "Token usage per model and session, with peak and off-peak price schedules that turn usage into money.",
+    "detail": "docs/DETAIL.md"
+  }
+}

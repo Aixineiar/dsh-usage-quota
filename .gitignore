@@ -1,0 +1,9 @@
+# Build and test scratch space (the split script and local rebuilds live here).
+/tmp/
+
+# Tool output.
+/node_modules/
+/coverage/
+
+# The managed review report area: internal notes, not part of the shipped bundle.
+/.code-review/
