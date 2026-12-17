@@ -44,14 +44,17 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型、会话与�
 
 ### 安装
 
-本仓库是一个 DSH 组合包（bundle），自带的 `cordis.patch.yml` 会插入 `usage-quota` 行。把仓库克隆到本机后，任选一种方式安装：
+本仓库是一个 DSH 组合包（bundle），`package.json` 已声明 `dsh.bundle`，自带的 `cordis.patch.yml` 会插入 `usage-quota` 行。
 
-1. 在 DSH 的插件页使用 **Add plugin**（添加插件），选择本仓库目录。
-2. 使用 DSH CLI：
+**从 npm 安装（推荐）**：在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）**，输入包名 `@aixineiar/dsh-usage-quota`（可带版本，如 `@aixineiar/dsh-usage-quota@1.1.2`），确认后安装。或使用 DSH CLI：
 
-   ```sh
-   dsh plugin --profile <profile> add <本仓库路径>
-   ```
+```sh
+dsh plugin --profile <profile> add @aixineiar/dsh-usage-quota
+```
+
+> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。
+
+**从源码安装（开发）**：克隆本仓库后，在 **添加插件** 中选择本仓库目录，或执行 `dsh plugin --profile <profile> add <本仓库路径>`。
 
 启用后，侧栏页脚会出现 **用量额度** 入口；点击可打开用量页，页头右侧的 **价格设置** 可进入价格页。
 

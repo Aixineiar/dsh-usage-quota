@@ -7,3 +7,15 @@
 
 # The managed review report area: internal notes, not part of the shipped bundle.
 /.code-review/
+
+# Local-only hygiene: secrets, logs and scratch output must never be committed.
+.env
+.env.*
+!.env.example
+*.log
+*.tgz
+*.local
+node_modules/
+.deps/
+coverage/
+dist/
