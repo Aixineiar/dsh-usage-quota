@@ -28,7 +28,7 @@
 			// looked up by route key, so switching model moves the number.
 			var corpus = React.useMemo(function () {
 				if (scope !== 'total' || routeKey === null || snapshot === null || snapshot === undefined) return null;
-				var derived = deriveUsage(snapshot, doc);
+				var derived = deriveUsage(snapshot, doc, SERIES);
 				var row = null;
 				for (var index = 0; index < derived.models.length; index += 1) {
 					if (derived.models[index].model.key === routeKey) {
@@ -181,7 +181,6 @@
 					model: model,
 					title: title,
 					total: entry === null ? 0 : entry.total || 0,
-					requests: entry === null ? 0 : entry.requests || 0,
 					buckets: entry === null ? null : {
 						uncachedInput: entry.uncachedInput || 0,
 						output: entry.output || 0,
@@ -209,4 +208,3 @@
 			return null;
 		}
 		//#endregion
-

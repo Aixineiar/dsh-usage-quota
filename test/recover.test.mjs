@@ -2,7 +2,9 @@
  * Recovery sweep: the projection-cache backfill and its watermark.
  */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import fs from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -162,4 +164,83 @@ test('a missing cache directory is not an error', async () => {
 	const archive = createArchiveStore(ctx);
 	const recovery = createRecovery(ctx, archive);
 	assert.equal(await recovery.sweep(), 0);
+});
+
+test('a transient parse failure does not watermark the cache file and is retried after an equal-size repair', async () => {
+	const { home, cache } = await sandbox();
+	const victim = join(cache, 'victim.json');
+	await cacheFile(cache, 'victim', 42);
+	const validText = await readFile(victim, 'utf8');
+	const fixedTime = new Date(1_700_000_000_000);
+	await utimes(victim, fixedTime, fixedTime);
+	const validInfo = await stat(victim);
+	const invalidText = 'x'.repeat(Buffer.byteLength(validText, 'utf8'));
+	assert.equal(Buffer.byteLength(invalidText, 'utf8'), validInfo.size);
+	await writeFile(victim, invalidText, 'utf8');
+	await utimes(victim, fixedTime, fixedTime);
+	const brokenInfo = await stat(victim);
+	assert.equal(brokenInfo.mtimeMs, validInfo.mtimeMs);
+
+	const archive = createArchiveStore(ctx);
+	const recovery = createRecovery(ctx, archive);
+	assert.equal(await recovery.sweep(), 0, 'the unreadable file contributes no record on this pass');
+	const markPath = join(home, 'storages', 'usage-quota-recovered.json');
+	let earlyMark = null;
+	try {
+		earlyMark = JSON.parse(await readFile(markPath, 'utf8'));
+	} catch {
+		earlyMark = null;
+	}
+	assert.equal(earlyMark?.files?.['victim.json'], undefined, 'a failed parse must not enter the watermark');
+	assert.equal(archive.records().victim, undefined);
+
+	await writeFile(victim, validText, 'utf8');
+	await utimes(victim, fixedTime, fixedTime);
+	const repairedInfo = await stat(victim);
+	assert.equal(repairedInfo.size, brokenInfo.size, 'the repair keeps the same size');
+	assert.equal(repairedInfo.mtimeMs, brokenInfo.mtimeMs, 'the repair keeps the same mtime');
+	assert.equal(await recovery.sweep(), 1, 'the retried file is read and backfilled without dropping the watermark');
+	assert.equal(archive.records().victim.total, 42);
+	const mark = JSON.parse(await readFile(markPath, 'utf8'));
+	assert.equal(mark.files['victim.json'].size, repairedInfo.size);
+});
+
+test('a failed archive flush leaves the watermark unwritten and is retried on the next sweep', async () => {
+	const { home, cache } = await sandbox();
+	await cacheFile(cache, 'retry', 42);
+	const archivePath = join(home, 'storages', 'usage-quota-archive.jsonl');
+	const markPath = join(home, 'storages', 'usage-quota-recovered.json');
+	const archive = createArchiveStore(ctx);
+	const recovery = createRecovery(ctx, archive);
+	const originalOpen = fs.open;
+	let injected = 0;
+	fs.open = async (file, ...rest) => {
+		if (String(file) === archivePath && injected === 0) {
+			injected += 1;
+			const error = new Error('injected EIO');
+			error.code = 'EIO';
+			throw error;
+		}
+		return originalOpen.call(fs, file, ...rest);
+	};
+	syncBuiltinESMExports();
+	let first;
+	try {
+		first = await recovery.sweep();
+	} finally {
+		fs.open = originalOpen;
+		syncBuiltinESMExports();
+	}
+	assert.equal(injected, 1);
+	assert.equal(first, 1, 'the row was accepted into the in-memory archive');
+	assert.equal(archive.records().retry.total, 42);
+	await assert.rejects(readFile(markPath, 'utf8'), 'the watermark must not advance while the archive flush failed');
+
+	const second = await recovery.sweep();
+	assert.equal(second, 0, 'the retry flushes pending rows without reading the marked cache file again');
+	const mark = JSON.parse(await readFile(markPath, 'utf8'));
+	assert.equal(mark.files['retry.json'].size > 0, true);
+	const reloaded = createArchiveStore(ctx);
+	await reloaded.load();
+	assert.equal(reloaded.records().retry.total, 42, 'the retried flush persisted the row before the watermark advanced');
 });

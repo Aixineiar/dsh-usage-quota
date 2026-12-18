@@ -7,7 +7,7 @@
  * of in the running app.
  */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -253,7 +253,38 @@ test('the prices route round-trips a document, including its currency', async ()
 	const again = response();
 	await handler(request({ url: '/api/usage-quota/prices' }), again);
 	assert.equal(again.json().doc.currency, 'USD');
-	assert.equal(again.json().doc.models['p\u0000m'].default.output, 8);
+	assert.equal(again.json().doc.models['p\u0000m'].default.output, 0, 'the legacy default field is normalized to zero');
+	await harness.dispose();
+});
+
+test('an unreadable price file is reported as an error and the route refuses to overwrite it', async () => {
+	const harness = await boot();
+	const storages = join(harness.home, 'storages');
+	await mkdir(storages, { recursive: true });
+	const path = join(storages, 'usage-quota-prices.json');
+	const damaged = '{"version":2,"models":';
+	await writeFile(path, damaged, 'utf8');
+	const handler = harness.routes.get('/api/usage-quota/prices');
+
+	const read = response();
+	await handler(request({ url: '/api/usage-quota/prices' }), read);
+	assert.equal(read.status, 422);
+	assert.deepEqual(read.json(), { ok: false, error: 'prices-unreadable' });
+
+	const write = response();
+	await handler(request({
+		method: 'PUT',
+		url: '/api/usage-quota/prices',
+		headers: {
+			host: '127.0.0.1:55255',
+			'content-type': 'application/json',
+			'x-usage-quota-action': 'save',
+		},
+		body: { currency: 'USD', models: {} },
+	}), write);
+	assert.equal(write.status, 422);
+	assert.deepEqual(write.json(), { ok: false, error: 'prices-unreadable' });
+	assert.equal(await readFile(path, 'utf8'), damaged, 'a rejected save leaves the damaged file in place');
 	await harness.dispose();
 });
 
@@ -322,4 +353,40 @@ test('a change outside this projection is ignored', async () => {
 	await harness.dispose();
 	const log = await readFile(join(harness.home, 'storages', 'usage-quota-archive.jsonl'), 'utf8').catch(() => '');
 	assert.equal(log.includes('s9'), false);
+});
+
+test('the first snapshot route includes the rows recovered by the initial sweep', async (t) => {
+	const home = await mkdtemp(join(tmpdir(), 'usage-quota-routes-recover-'));
+	const previous = process.env.DSH_HOME;
+	process.env.DSH_HOME = home;
+	t.after(async () => {
+		if (previous === undefined) delete process.env.DSH_HOME;
+		else process.env.DSH_HOME = previous;
+		await rm(home, { recursive: true, force: true });
+	});
+	const cache = join(home, 'storages', 'session_projcache', 'sessions');
+	await mkdir(cache, { recursive: true });
+	const total = 60;
+	await Promise.all(Array.from({ length: total }, (_, index) => {
+		const id = `cached-${index}`;
+		const payload = {
+			version: 7,
+			record: {
+				identity: { formatVersion: 4, createdAt: 1_700_000_000_000, cwd: '/tmp/project', isSeeded: false, inheritedEventCount: 0 },
+				rows: { [PROJECTION_KEY]: { ver: 3, seq: 10, val: usageView(10 + index, `cached ${id}`) } },
+			},
+		};
+		return writeFile(join(cache, `${id}.json`), JSON.stringify(payload), 'utf8');
+	}));
+	const harness = host({ totals: { live: 120 } });
+	await apply(harness.ctx);
+	const handler = harness.routes.get('/api/usage-quota/snapshot');
+	const res = response();
+	await handler(request({ url: '/api/usage-quota/snapshot?archived=1' }), res);
+	assert.equal(res.status, 200);
+	const body = res.json();
+	assert.equal(body.totals.sessions, total + 1, 'the route must not race the initial backfill');
+	assert.equal(body.sessions.filter(session => session.sessionId.startsWith('cached-')).length, total);
+	assert.equal(body.partial, false);
+	await harness.dispose();
 });

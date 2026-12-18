@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Nothing in this workflow publishes, pushes, tags or creates releases.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify package (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # ESLint 10.17.0 accepts Node ^20.19.0 || ^22.13.0 || >=24. Node 24 is
+          # inside that range and is the maintained LTS line closest to the
+          # Node 26.13.1 used for local verification. README's development
+          # section records the same rationale.
+          node-version: 24.x
+          cache: npm
+      - name: Install the locked dev dependencies
+        run: npm ci
+      - name: Lint sources, tests and the assembled client
+        run: npm run lint
+      - name: Check generated client and locales are current
+        run: npm run build:check
+      - name: Run tests (the test script also runs build:check)
+        run: npm test
+      - name: Check release readiness with a dry-run pack
+        run: npm run check:release

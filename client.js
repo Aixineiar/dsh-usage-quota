@@ -68,6 +68,7 @@ window.__ModuleLoader__.load({
 				'kpi.total': '总用量',
 				'kpi.uncached': '未缓存输入',
 				'kpi.output': '输出',
+				'kpi.cacheWrite': '缓存写',
 				'kpi.cacheHit': '缓存命中率',
 				'kpi.cost': '估算金额',
 				'kpi.sessions': '会话 / 模型',
@@ -79,6 +80,7 @@ window.__ModuleLoader__.load({
 				'label.requests': '请求数',
 				'label.share': '占比',
 				'label.model': '模型',
+				'label.provider': '提供商',
 				'label.session': '会话',
 				'label.updated': '更新于',
 				'age.now': '刚刚',
@@ -105,6 +107,7 @@ window.__ModuleLoader__.load({
 				'label.draftClean': '已与保存一致',
 				'label.savedAt': '价格已保存',
 				'label.estimating': '估算中…',
+				'label.saving': '保存中…',
 				'label.scope': '侧栏显示',
 				'label.priceShape': '计价方式',
 				'label.max': '峰值',
@@ -124,11 +127,11 @@ window.__ModuleLoader__.load({
 				'action.manualModel': '手动输入 provider / model',
 				'action.chooseModel': '选择模型',
 				'error.models': '模型清单读取失败',
-				'tip.total': '所有会话、所有模型的三类 token 之和（未缓存输入＋输出＋缓存读）',
+				'tip.total': '所有会话、所有模型的四类 token 之和（未缓存输入＋输出＋缓存读＋缓存写入）；缓存写只计入总用量，不参与金额计价',
 				'tip.uncached': '没有命中缓存的输入 token，按输入价计费',
 				'tip.output': '模型生成的输出 token（含推理 token）',
 				'tip.cacheHit': '缓存命中率＝缓存读 ÷（缓存读＋未缓存输入）',
-				'tip.cost': '按各模型的分时段价格估算的金额；没有填写价格的模型不计入',
+				'tip.cost': '按各模型的分时段价格估算的金额；只计算未缓存输入、输出与缓存读，缓存写不参与计价；没有填写价格的模型不计入',
 				'tip.sessions': '参与统计的会话数 / 出现过的模型数',
 				'tip.saveBlocked': '价格还没从宿主读成功，现在保存会用当前草稿覆盖价格文件',
 				'tip.removeModel': '从这个列表里删掉该模型；它已经有价格时会先问你一次',
@@ -145,6 +148,7 @@ window.__ModuleLoader__.load({
 				'empty.selection': '从左侧选择一个模型开始填写价格。',
 				'error.snapshot': '用量快照读取失败',
 				'error.prices': '价格读取失败',
+				'error.pricesUnreadable': '价格文件无法读取，保存已停用，原文件不会被覆盖',
 				'error.save': '保存失败',
 				'error.overlap': '时段重叠',
 				'error.time': '时间格式应为 HH:MM',
@@ -156,14 +160,14 @@ window.__ModuleLoader__.load({
 				'label.order': '排序',
 				'order.time': '按时间',
 				'order.tokens': '按 token',
-				'warn.omitted': '部分会话未携带分时明细，金额按首个时段价格估算。',
-				'warn.partial': '数据未取全（超时或读取失败），结果可能偏少',
+				'warn.omitted': '部分会话未携带分时明细或分时明细被截断，缺失部分按该模型首个已定价时段价格估算。',
+				'warn.partial': '数据未取全（读取失败、估算超时或首启回填未完成），结果可能偏少',
 				'warn.noSessionQuery': '宿主未提供 sessionQuery，无法聚合历史会话',
 				'archive.include': '含已删除',
 				'archive.exclude': '仅现存',
 				'label.archived': '已归档',
 				'label.deleted': '已删除',
-				'tip.archive': '含已删除：把归档或删除掉的会话也算进来（这部分用量由插件缓存在本机）；仅现存：只算日志里还能读到的会话。',
+				'tip.archive': '仍在本机会话日志里的会话两种模式都会计入；“含已删除”只是额外把本机归档中已不在日志里的会话折回统计。',
 				'th.period': '时段',
 				'th.start': '开始',
 				'th.end': '结束',
@@ -191,7 +195,7 @@ window.__ModuleLoader__.load({
 				'pager.prev': '上一页',
 				'pager.next': '下一页',
 				'pager.of': '第 {page} / {pages} 页',
-				'tip.io': '输入＝未缓存输入＋缓存读；输出＝模型生成的 token',
+				'tip.io': '输入＝未缓存输入＋缓存读；输出＝模型生成的 token；总用量另含缓存写入（不计价）',
 				'tip.provider': '同一提供商下所有模型的合计；占比按全页 token 总量计算',
 				'day.sun': '日',
 				'day.mon': '一',
@@ -246,6 +250,7 @@ window.__ModuleLoader__.load({
 				'kpi.total': 'Total tokens',
 				'kpi.uncached': 'Uncached input',
 				'kpi.output': 'Output',
+				'kpi.cacheWrite': 'Cache write',
 				'kpi.cacheHit': 'Cache hit rate',
 				'kpi.cost': 'Estimated cost',
 				'kpi.sessions': 'Sessions / models',
@@ -257,6 +262,7 @@ window.__ModuleLoader__.load({
 				'label.requests': 'requests',
 				'label.share': 'Share',
 				'label.model': 'Model',
+				'label.provider': 'Provider',
 				'label.session': 'Session',
 				'label.updated': 'Updated',
 				'age.now': 'just now',
@@ -283,6 +289,7 @@ window.__ModuleLoader__.load({
 				'label.draftClean': 'Matches saved prices',
 				'label.savedAt': 'Prices saved',
 				'label.estimating': 'Estimating…',
+				'label.saving': 'Saving…',
 				'label.scope': 'Sidebar shows',
 				'label.priceShape': 'Pricing shape',
 				'label.max': 'Peak',
@@ -302,11 +309,11 @@ window.__ModuleLoader__.load({
 				'action.manualModel': 'Type provider / model',
 				'action.chooseModel': 'Pick a model',
 				'error.models': 'Could not read the model catalog',
-				'tip.total': 'Every session and model: uncached input + output + cache read',
+				'tip.total': 'Every session and model: all four token classes (uncached input + output + cache read + cache write). Cache writes count toward total tokens but are not priced.',
 				'tip.uncached': 'Input tokens that missed the cache; billed at the input rate',
 				'tip.output': 'Tokens the model generated, reasoning included',
 				'tip.cacheHit': 'Cache read \u00f7 (cache read + uncached input)',
-				'tip.cost': 'Estimated from each model\u2019s time-of-week prices; unpriced models are left out',
+				'tip.cost': 'Estimated from each model\u2019s time-of-week prices; only uncached input, output and cache read are priced (cache writes are not priced); unpriced models are left out',
 				'tip.sessions': 'Sessions included / distinct models seen',
 				'tip.saveBlocked': 'Prices have not been read from the host yet; saving now would overwrite the price file',
 				'tip.removeModel': 'Leaves this list; a model that already carries a price asks first',
@@ -323,6 +330,7 @@ window.__ModuleLoader__.load({
 				'empty.selection': 'Pick a model on the left to start pricing it.',
 				'error.snapshot': 'Could not read the usage snapshot',
 				'error.prices': 'Could not read prices',
+				'error.pricesUnreadable': 'The price file could not be read; saving is disabled and the original file is left untouched',
 				'error.save': 'Save failed',
 				'error.overlap': 'Overlapping periods',
 				'error.time': 'Use HH:MM',
@@ -334,14 +342,14 @@ window.__ModuleLoader__.load({
 				'label.order': 'Order',
 				'order.time': 'By time',
 				'order.tokens': 'By tokens',
-				'warn.omitted': 'Some sessions had no hour detail; their cost uses the first period\u2019s rate',
-				'warn.partial': 'Incomplete data (timeout or read error); totals may be low',
+				'warn.omitted': 'Some sessions have no hour detail, or their hour detail was truncated; the missing part is priced at the model\u2019s first priced period',
+				'warn.partial': 'Incomplete data (read failure, timeout or unfinished startup backfill); totals may be low',
 				'warn.noSessionQuery': 'The host exposes no sessionQuery, so history cannot be aggregated',
 				'archive.include': 'Include deleted',
 				'archive.exclude': 'Live only',
 				'label.archived': 'Archived',
 				'label.deleted': 'Deleted',
-				'tip.archive': 'Include deleted folds archived or removed sessions back in — the plugin keeps their totals in a local cache. Live only counts what the log still holds.',
+				'tip.archive': 'Sessions still in the host log are counted in both modes; Include deleted only adds archived sessions that are no longer in the log.',
 				'th.period': 'Period',
 				'th.start': 'Start',
 				'th.end': 'End',
@@ -369,7 +377,7 @@ window.__ModuleLoader__.load({
 				'pager.prev': 'Prev',
 				'pager.next': 'Next',
 				'pager.of': 'Page {page} / {pages}',
-				'tip.io': 'Input = uncached input + cache read; output = tokens the model generated',
+				'tip.io': 'Input = uncached input + cache read; output = tokens the model generated; total tokens also include cache writes (not priced)',
 				'tip.provider': 'Sum over every model of this provider; share uses all tokens on the page',
 				'day.sun': 'Sun',
 				'day.mon': 'Mon',
@@ -415,6 +423,15 @@ window.__ModuleLoader__.load({
 		var hostTranslate = null;
 
 		/**
+		 * Install (or clear) the host's translator. `apply` binds it once when the
+		 * locale service is available; tests may call it directly.
+		 * @param translate - host translator, or a non-function to clear it.
+		 */
+		function setHostTranslate(translate) {
+			hostTranslate = typeof translate === 'function' ? translate : null;
+		}
+
+		/**
 		 * Translate one key with `{name}` interpolation.
 		 * @param key - dictionary key.
 		 * @param params - interpolation values.
@@ -440,8 +457,8 @@ window.__ModuleLoader__.load({
 				return params[name] === undefined ? match : String(params[name]);
 			});
 		}
-		//#endregion
 
+		//#endregion
 		//#region shared (generated from lib/shared.js and lib/schedule.js)
 /**
  * Constants the host half and the browser half must agree on.
@@ -461,6 +478,15 @@ const PROJECTION_KEY = 'usageQuotaByModel';
 const SNAPSHOT_PATH = '/api/usage-quota/snapshot';
 const PRICES_PATH = '/api/usage-quota/prices';
 const MODELS_PATH = '/api/usage-quota/models';
+
+/** Days of history kept by the projection, archive and snapshot (364 + week alignment). */
+const HISTORY_DAYS = 371;
+
+/** Days shown by the per-model month line chart. */
+const CHART_DAYS = 30;
+
+/** Days shown by the per-model week line chart. */
+const CHART_WEEK_DAYS = 7;
 
 /** Format version of the price document. */
 const PRICES_VERSION = 2;
@@ -516,12 +542,10 @@ const TOKEN_BUCKETS = [
 /**
  * The pricing schedule and the calendar arithmetic both halves share.
  *
- * These functions used to exist twice — once against the host's price document
- * and once against the browser's draft — and the copies had already drifted
- * (`headInterval` fell back to `00:00`/`24:00` on the host and returned `null`
- * in the browser). There is one definition now: the host imports this module,
- * and `scripts/build-client.mjs` inlines it into `client.js` by stripping the
- * `export` keywords.
+ * The host imports this module and `scripts/build-client.mjs` inlines it into
+ * `client.js` by stripping the `export` keywords. One definition serves both
+ * halves so host validation and browser pricing agree on every clock window,
+ * weekday and calendar boundary.
  *
  * Rules for this file: pure functions only, no imports, no `node:` builtins, no
  * environment reads — and every export must stay safe to inline.
@@ -882,8 +906,8 @@ function zoneDayKey(time, timeZone) {
 
 		/** Short month names for the English calendar header. */
 		var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 		//#region formatting
+
 		/**
 		 * The currency every money string is printed in, mirroring the price
 		 * document's `currency` field. The document is the single source: changing
@@ -912,6 +936,23 @@ function zoneDayKey(time, timeZone) {
 			if (number >= 1e4) return (number / 1e3).toFixed(1) + 'k';
 			if (number >= 1e3) return (number / 1e3).toFixed(2) + 'k';
 			return String(Math.round(number));
+		}
+
+		/**
+		 * The four token classes of one record as a plain-text line. Total usage
+		 * includes cache writes, but only uncached input, output and cache read
+		 * carry a price, so cache write is shown as a counted-only class.
+		 * @param record - one token total record.
+		 * @returns the display text.
+		 */
+		function bucketText(record) {
+			var source = record === null || record === undefined ? {} : record;
+			return [
+				t('kpi.uncached') + ' ' + fmtTokens(source.uncachedInput || 0),
+				t('kpi.output') + ' ' + fmtTokens(source.output || 0),
+				t('th.rate.cacheRead') + ' ' + fmtTokens(source.cacheRead || 0),
+				t('kpi.cacheWrite') + ' ' + fmtTokens(source.cacheWrite || 0),
+			].join(' · ');
 		}
 
 		/**
@@ -999,13 +1040,6 @@ function zoneDayKey(time, timeZone) {
 			return MONTH_SHORT[index];
 		}
 
-		/** @param rate - rate record. @returns the numeric value of one rate field. */
-		function rateNumber(rate, field) {
-			var raw = rate === null || rate === undefined ? undefined : rate[field];
-			var number = typeof raw === 'number' ? raw : Number(raw);
-			return Number.isFinite(number) && number > 0 ? number : 0;
-		}
-
 		/**
 		 * Today's day key in the host's own day basis, which is the day the host
 		 * bucketed history into. `zone` is the `timezone` object from the snapshot.
@@ -1042,20 +1076,36 @@ function zoneDayKey(time, timeZone) {
 			var label = zoneLabel(zone);
 			return label === '' ? '' : ' · ' + t('label.timezone') + ' ' + label;
 		}
-		//#endregion
 
-		//#region pricing model
-		// `parseClock`, `headInterval`, `tailInterval`, `periodCovers` and
-		// `findOverlap` come from the inlined `lib/schedule.js` block: the editor
-		// and the host validator run the same code, so a preview can no longer
-		// disagree with what the host accepts.
+		//#endregion
+		//#region pricing core
+		// Pure pricing rules shared by the usage page, the sidebar, the price page
+		// and the tests. Nothing here reads the DOM, text dictionary or clock: a
+		// model entry's `periods` are the only source of rates. Hours no period
+		// covers cost nothing; a legacy `default` field is ignored (the host's
+		// normalizeDocument zeroes it when it saves).
 
 		/**
-		 * Rate that applies to one hour-of-week slot.
+		 * Positive numeric value of one rate field; anything else means zero.
+		 * Draft entries store rates as text, stored entries as numbers.
+		 * @param rate - rate-like record.
+		 * @param field - `input`, `output` or `cacheRead`.
+		 * @returns the non-negative finite number.
+		 */
+		function rateNumber(rate, field) {
+			var raw = rate === null || rate === undefined ? undefined : rate[field];
+			var number = typeof raw === 'number' ? raw : Number(raw);
+			return Number.isFinite(number) && number > 0 ? number : 0;
+		}
+
+		/**
+		 * Rate of one hour-of-week slot. An uncovered slot is free even when the
+		 * document still carries a legacy non-zero `default`: periods are the only
+		 * rates that bill.
 		 * @param rules - model price entry.
 		 * @param weekday - 0 = Sunday.
 		 * @param hour - 0-23.
-		 * @returns the matching period or the fallback rate object.
+		 * @returns the matching period, or `ZERO_RATE` when none covers the slot.
 		 */
 		function rateFor(rules, weekday, hour) {
 			if (rules === null || typeof rules !== 'object') return ZERO_RATE;
@@ -1063,15 +1113,15 @@ function zoneDayKey(time, timeZone) {
 			for (var index = 0; index < periods.length; index += 1) {
 				if (periodCovers(periods[index], weekday, hour)) return periods[index];
 			}
-			return rules.default !== null && typeof rules.default === 'object' ? rules.default : ZERO_RATE;
+			return ZERO_RATE;
 		}
 
 		/**
-		 * Rate that stands in for one model when a record carries no hour detail.
-		 * Documents have no fallback rate any more, so the first priced period —
-		 * the schedule's headline rate — is the closest honest stand-in.
+		 * Flat rate standing in for a record that carries no hour bands: the first
+		 * priced period (one with a positive rate), else the first declared period,
+		 * else zero. A legacy `default` is never a fallback.
 		 * @param rules - model price entry.
-		 * @returns a rate record, never `null`.
+		 * @returns a rate record or `ZERO_RATE`, never `null`.
 		 */
 		function totalsRate(rules) {
 			if (rules === null || typeof rules !== 'object') return ZERO_RATE;
@@ -1083,23 +1133,26 @@ function zoneDayKey(time, timeZone) {
 					if (rateNumber(period, RATE_KEYS[field]) > 0) return period;
 				}
 			}
-			if (periods.length > 0) return periods[0];
-			return rules.default !== null && typeof rules.default === 'object' ? rules.default : ZERO_RATE;
+			for (var first = 0; first < periods.length; first += 1) {
+				if (periods[first] !== null && typeof periods[first] === 'object') return periods[first];
+			}
+			return ZERO_RATE;
 		}
 
 		/**
-		 * Does a model entry carry any non-zero rate?
+		 * Whether a model entry carries any non-zero rate in its periods. The
+		 * legacy `default` field does not make a model priced.
 		 * @param rules - model price entry.
-		 * @returns whether any rate is non-zero.
+		 * @returns whether any period rate is non-zero.
 		 */
 		function hasPrice(rules) {
 			if (rules === null || typeof rules !== 'object') return false;
-			var rates = [rules.default].concat(Array.isArray(rules.periods) ? rules.periods : []);
-			for (var index = 0; index < rates.length; index += 1) {
-				var rate = rates[index];
-				if (rate === null || typeof rate !== 'object') continue;
+			var periods = Array.isArray(rules.periods) ? rules.periods : [];
+			for (var index = 0; index < periods.length; index += 1) {
+				var period = periods[index];
+				if (period === null || typeof period !== 'object') continue;
 				for (var field = 0; field < RATE_KEYS.length; field += 1) {
-					if (rateNumber(rate, RATE_KEYS[field]) > 0) return true;
+					if (rateNumber(period, RATE_KEYS[field]) > 0) return true;
 				}
 			}
 			return false;
@@ -1121,13 +1174,63 @@ function zoneDayKey(time, timeZone) {
 		}
 
 		/**
-		 * Cost of an hour-of-week band map under one schedule.
+		 * Per-entry cache of the 168 hourly slot prices derived from one price
+		 * entry. Entries are immutable snapshots: a new document (or a new periods
+		 * array) produces a new entry and therefore a fresh cache line.
+		 */
+		var slotRateCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+		/** @type {{builds: number, hits: number}} cache counters for regression tests. */
+		var slotRateStats = { builds: 0, hits: 0 };
+
+		/**
+		 * Precompute one entry's rate for each of the 168 hour-of-week slots. This
+		 * is the only place `periodCovers` runs for cost paths; pricing a band map
+		 * is then three multiplications per band.
+		 * @param rules - model price entry.
+		 * @returns the 168 slot rates, or `null` for a non-object entry.
+		 */
+		function slotRatesFor(rules) {
+			if (rules === null || typeof rules !== 'object') return null;
+			var periods = Array.isArray(rules.periods) ? rules.periods : [];
+			if (slotRateCache !== null) {
+				var cached = slotRateCache.get(rules);
+				if (cached !== undefined && cached.periods === periods) {
+					slotRateStats.hits += 1;
+					return cached.slots;
+				}
+			}
+			var slots = new Array(168);
+			for (var slot = 0; slot < 168; slot += 1) {
+				var weekday = Math.floor(slot / 24);
+				var hour = slot % 24;
+				var matched = rateFor(rules, weekday, hour);
+				if (matched === ZERO_RATE) {
+					slots[slot] = ZERO_RATE;
+				} else {
+					var input = rateNumber(matched, 'input');
+					var output = rateNumber(matched, 'output');
+					var cacheRead = rateNumber(matched, 'cacheRead');
+					slots[slot] = input === 0 && output === 0 && cacheRead === 0
+						? ZERO_RATE
+						: { input: input, output: output, cacheRead: cacheRead };
+				}
+			}
+			slotRateStats.builds += 1;
+			if (slotRateCache !== null) slotRateCache.set(rules, { periods: periods, slots: slots });
+			return slots;
+		}
+
+		/**
+		 * Cost and token coverage of one hour-band map under one price entry.
 		 * @param bands - `{ slot: [u,o,r,w] }`.
 		 * @param rules - model price entry.
-		 * @returns the amount.
+		 * @returns `{value, uncachedInput, output, cacheRead, entries}`.
 		 */
-		function costOfBands(bands, rules) {
-			if (bands === null || typeof bands !== 'object') return 0;
+		function bandSummary(bands, rules) {
+			var summary = { value: 0, uncachedInput: 0, output: 0, cacheRead: 0, entries: 0 };
+			if (bands === null || typeof bands !== 'object') return summary;
+			var slots = slotRatesFor(rules);
+			if (slots === null) return summary;
 			var total = 0;
 			for (var slot in bands) {
 				if (!Object.prototype.hasOwnProperty.call(bands, slot)) continue;
@@ -1135,30 +1238,60 @@ function zoneDayKey(time, timeZone) {
 				if (!Array.isArray(value) || value.length !== 4) continue;
 				var index = Number(slot);
 				if (!Number.isInteger(index) || index < 0 || index > 167) continue;
-				var rate = rateFor(rules, Math.floor(index / 24), index % 24);
-				total += value[0] * rateNumber(rate, 'input');
-				total += value[1] * rateNumber(rate, 'output');
-				total += value[2] * rateNumber(rate, 'cacheRead');
+				var rate = slots[index];
+				var uncachedInput = Number(value[0]) || 0;
+				var output = Number(value[1]) || 0;
+				var cacheRead = Number(value[2]) || 0;
+				total += uncachedInput * rate.input + output * rate.output + cacheRead * rate.cacheRead;
+				summary.uncachedInput += uncachedInput;
+				summary.output += output;
+				summary.cacheRead += cacheRead;
+				summary.entries += 1;
 			}
-			return total / 1e6;
+			summary.value = total / 1e6;
+			return summary;
 		}
 
 		/**
-		 * Money for one model record under one price entry — the single place the
-		 * page decides between "priced hour by hour" and "priced from the headline
-		 * rate because the record carries no hour detail".
+		 * Cost of an hour-of-week band map under one schedule.
+		 * @param bands - `{ slot: [u,o,r,w] }`.
+		 * @param rules - model price entry.
+		 * @returns the amount.
+		 */
+		function costOfBands(bands, rules) {
+			return bandSummary(bands, rules).value;
+		}
+
+		/**
+		 * Money for one model record under one price entry.
+		 *
+		 * The bands only carry the tokens of records that had hour detail. Any
+		 * part of the record's totals the bands do not cover — an old session with
+		 * no bands, or a session whose bands were dropped by the payload cap — is
+		 * priced from the first priced period instead, and the result is marked
+		 * `exact:false` so callers warn that the figure is an estimate.
 		 * @param rules - the model's price entry, or `null`.
-		 * @param record - the record's bucket totals (`uncachedInput`/`output`/`cacheRead`).
-		 * @param bands - optional hour-of-week bands; omitted means "use the record".
+		 * @param record - bucket totals (`uncachedInput`/`output`/`cacheRead`).
+		 * @param bands - optional hour-of-week bands; omitted means "use the record's".
 		 * @returns `null` when the model is unpriced, else `{value, exact}`.
 		 */
 		function moneyOf(rules, record, bands) {
 			if (rules === null || rules === undefined || !hasPrice(rules)) return null;
-			var map = bands !== undefined ? bands : (record === null || record === undefined ? null : record.bands);
-			if (map !== null && typeof map === 'object' && Object.keys(map).length > 0) {
-				return { value: costOfBands(map, rules), exact: true };
+			var source = record !== null && typeof record === 'object' ? record : {};
+			var map = bands !== undefined
+				? bands
+				: (source.bands !== null && typeof source.bands === 'object' ? source.bands : null);
+			var covered = bandSummary(map, rules);
+			var missingInput = Math.max(0, (Number(source.uncachedInput) || 0) - covered.uncachedInput);
+			var missingOutput = Math.max(0, (Number(source.output) || 0) - covered.output);
+			var missingCache = Math.max(0, (Number(source.cacheRead) || 0) - covered.cacheRead);
+			var value = covered.value;
+			var fallback = missingInput > 0 || missingOutput > 0 || missingCache > 0;
+			if (fallback) {
+				var rate = totalsRate(rules);
+				value += costOfTotals({ uncachedInput: missingInput, output: missingOutput, cacheRead: missingCache }, rate);
 			}
-			return { value: costOfTotals(record || {}, totalsRate(rules)), exact: false };
+			return { value: value, exact: covered.entries > 0 && !fallback };
 		}
 
 		/**
@@ -1194,9 +1327,10 @@ function zoneDayKey(time, timeZone) {
 			for (var key in models) {
 				if (!Object.prototype.hasOwnProperty.call(models, key)) continue;
 				var entry = models[key];
-				var periods = Array.isArray(entry.periods) ? entry.periods : [];
+				var periods = entry !== null && typeof entry === 'object' && Array.isArray(entry.periods) ? entry.periods : [];
 				for (var index = 0; index < periods.length; index += 1) {
 					var period = periods[index];
+					if (period === null || typeof period !== 'object') continue;
 					if (period.allDay === true) continue;
 					var start = parseClock(period.start);
 					var end = parseClock(period.end);
@@ -1209,7 +1343,133 @@ function zoneDayKey(time, timeZone) {
 			return { ok: true };
 		}
 
-		/** Draft period ids stay unique while three are created in one click. */
+		/**
+		 * @param days - draft weekday list.
+		 * @param expected - weekday list of a template.
+		 * @returns whether the two list the same days.
+		 */
+		function sameDays(days, expected) {
+			var left = Array.isArray(days) ? days.slice().sort() : [];
+			var right = expected.slice().sort();
+			if (left.length !== right.length) return false;
+			for (var index = 0; index < left.length; index += 1) {
+				if (left[index] !== right[index]) return false;
+			}
+			return true;
+		}
+
+		/**
+		 * Which template the draft's periods currently match.
+		 * `allday` — one all-day period; `weekday` — all-day workdays + weekend;
+		 * `peak` — workday 09:00-18:00 + off-peak 18:00-09:00; anything else `null`.
+		 * @param periods - draft periods.
+		 * @returns `'allday'`, `'weekday'`, `'peak'`, or `null` for a custom set.
+		 */
+		function modeOf(periods) {
+			if (!Array.isArray(periods) || periods.length === 0) return null;
+			if (periods.length === 1) {
+				return periods[0] !== null && typeof periods[0] === 'object'
+					&& periods[0].allDay === true && sameDays(periods[0].days, []) ? 'allday' : null;
+			}
+			var timed = function (period, days, start, end) {
+				return period !== null && typeof period === 'object' && period.allDay !== true && sameDays(period.days, days)
+					&& String(period.start) === start && String(period.end) === end;
+			};
+			if (periods.length === 2) {
+				if (periods[0] !== null && typeof periods[0] === 'object' && periods[1] !== null && typeof periods[1] === 'object'
+					&& periods[0].allDay === true && periods[1].allDay === true) {
+					return sameDays(periods[0].days, [1, 2, 3, 4, 5]) && sameDays(periods[1].days, [0, 6]) ? 'weekday' : null;
+				}
+				return timed(periods[0], [1, 2, 3, 4, 5], '09:00', '18:00') && timed(periods[1], [], '18:00', '09:00')
+					? 'peak'
+					: null;
+			}
+			return null;
+		}
+
+		/**
+		 * Text one rate field shows in its box. Zero is an empty box with a grey
+		 * `0` placeholder, so a rate can be typed straight in instead of deleting
+		 * a pre-filled zero first; an empty box still means zero everywhere else
+		 * (`rateNumber('')` is 0), so the stored document is unchanged.
+		 * @param value - draft rate record.
+		 * @param field - rate field name.
+		 * @returns the text for the input.
+		 */
+		function rateText(value, field) {
+			var number = rateNumber(value, field);
+			return number > 0 ? String(number) : '';
+		}
+
+		/**
+		 * Numeric copy of one rate-like record, with invalid/negative values as 0.
+		 * @param value - draft or stored rate record.
+		 * @returns `{input, output, cacheRead}` numbers.
+		 */
+		function numericRates(value) {
+			var source = value !== null && typeof value === 'object' ? value : {};
+			return {
+				input: rateNumber(source, 'input'),
+				output: rateNumber(source, 'output'),
+				cacheRead: rateNumber(source, 'cacheRead'),
+			};
+		}
+
+		/**
+		 * Whether one draft entry carries any positive rate in its periods.
+		 * @param entry - draft model entry, or `undefined`.
+		 * @returns whether clearing it would drop a price.
+		 */
+		function draftEntryHasPrice(entry) {
+			if (entry === null || typeof entry !== 'object') return false;
+			if (hasPrice(entry)) return true;
+			var periods = Array.isArray(entry.periods) ? entry.periods : [];
+			for (var index = 0; index < periods.length; index += 1) {
+				var period = periods[index];
+				if (period === null || typeof period !== 'object') continue;
+				for (var field = 0; field < RATE_KEYS.length; field += 1) {
+					if (rateNumber(period, RATE_KEYS[field]) > 0) return true;
+				}
+			}
+			return false;
+		}
+
+		/**
+		 * Whether deleting a price row must ask first: a drafted price or an
+		 * already saved price would otherwise disappear without confirmation.
+		 * @param draftEntry - the row's draft entry, if any.
+		 * @param savedEntry - the row's saved entry, if any.
+		 * @returns whether a confirmation is required.
+		 */
+		function shouldConfirmRemove(draftEntry, savedEntry) {
+			if (draftEntryHasPrice(draftEntry)) return true;
+			return savedEntry !== null && savedEntry !== undefined && typeof savedEntry === 'object' && hasPrice(savedEntry) === true;
+		}
+
+		/**
+		 * Whether the save button may be pressed: the real document must have been
+		 * read, no save or reload may be in flight, and the draft must differ.
+		 * @param record - the prices store record.
+		 * @param dirty - whether the draft differs from the saved document.
+		 * @returns whether saving is allowed.
+		 */
+		function canSavePrices(record, dirty) {
+			if (record === null || record === undefined || typeof record !== 'object') return false;
+			return record.loaded === true && record.status !== 'saving' && record.status !== 'loading' && dirty === true;
+		}
+
+		/** @returns slot-rate cache counters (a copy) for regression tests. */
+		function pricingCacheStats() {
+			return { builds: slotRateStats.builds, hits: slotRateStats.hits };
+		}
+
+		//#endregion
+		//#region pricing draft
+		// Draft editing helpers for the price page. The pure pricing rules live
+		// in pricing-core.js; this region turns stored documents into editable
+		// text drafts and back into the numeric payload the host accepts.
+
+		/** Draft period ids stay unique while several are created in one click. */
 		var draftPeriodSeq = 0;
 
 		/**
@@ -1239,46 +1499,6 @@ function zoneDayKey(time, timeZone) {
 		}
 
 		/**
-		 * @param days - draft weekday list.
-		 * @param expected - weekday list of a template.
-		 * @returns whether the two list the same days.
-		 */
-		function sameDays(days, expected) {
-			var left = Array.isArray(days) ? days.slice().sort() : [];
-			var right = expected.slice().sort();
-			if (left.length !== right.length) return false;
-			for (var index = 0; index < left.length; index += 1) {
-				if (left[index] !== right[index]) return false;
-			}
-			return true;
-		}
-
-		/**
-		 * Which template the draft's periods currently match.
-		 * @param periods - draft periods.
-		 * @returns `'allday'`, `'weekday'`, `'peak'`, or `null` for a custom set.
-		 */
-		function modeOf(periods) {
-			if (!Array.isArray(periods) || periods.length === 0) return null;
-			if (periods.length === 1) {
-				return periods[0].allDay === true && sameDays(periods[0].days, []) ? 'allday' : null;
-			}
-			var timed = function (period, days, start, end) {
-				return period.allDay !== true && sameDays(period.days, days)
-					&& String(period.start) === start && String(period.end) === end;
-			};
-			if (periods.length === 2) {
-				if (periods[0].allDay === true && periods[1].allDay === true) {
-					return sameDays(periods[0].days, [1, 2, 3, 4, 5]) && sameDays(periods[1].days, [0, 6]) ? 'weekday' : null;
-				}
-				return timed(periods[0], [1, 2, 3, 4, 5], '09:00', '18:00') && timed(periods[1], [], '18:00', '09:00')
-					? 'peak'
-					: null;
-			}
-			return null;
-		}
-
-		/**
 		 * One caption for a draft period: which weekdays it covers and its hours.
 		 * The coverage grid colours cells by period, so this is the key to them.
 		 * @param period - draft period.
@@ -1300,9 +1520,10 @@ function zoneDayKey(time, timeZone) {
 
 		/**
 		 * @param value - stored model entry.
-		 * @returns a detached copy for editing. Prices live only in periods, so a
-		 * stored fallback rate is folded into one all-day period and the fallback
-		 * stays zero — the document keeps the field only for schema compatibility.
+		 * @returns a detached copy for editing. Periods are the only rates: a
+		 * stored legacy `default` is folded into an all-day period only when the
+		 * entry has no periods, and the saved payload always writes `default` as
+		 * zero (the field remains for schema compatibility only).
 		 */
 		function cloneEntry(value) {
 			var source = value !== null && typeof value === 'object' ? value : {};
@@ -1354,30 +1575,10 @@ function zoneDayKey(time, timeZone) {
 		}
 
 		/**
-		 * Text one rate field shows in its box. Zero is an empty box with a grey
-		 * `0` placeholder, so a rate can be typed straight in instead of deleting
-		 * a pre-filled zero first; an empty box still means zero everywhere else
-		 * (`rateNumber('')` is 0), so the stored document is unchanged.
-		 * @param value - draft rate record.
-		 * @param field - rate field name.
-		 * @returns the text for the input.
+		 * @param doc - draft document.
+		 * @returns a payload the host validator accepts. `default` is always zero;
+		 * only `periods` carry rates.
 		 */
-		function rateText(value, field) {
-			var number = rateNumber(value, field);
-			return number > 0 ? String(number) : '';
-		}
-
-		/** @param value - draft rate record. @returns a numeric rate record. */
-		function numericRates(value) {
-			var source = value !== null && typeof value === 'object' ? value : {};
-			return {
-				input: rateNumber(source, 'input'),
-				output: rateNumber(source, 'output'),
-				cacheRead: rateNumber(source, 'cacheRead'),
-			};
-		}
-
-		/** @param doc - draft document. @returns a payload the host validator accepts. */
 		function draftPayload(doc) {
 			var models = {};
 			for (var key in doc.models) {
@@ -1400,9 +1601,176 @@ function zoneDayKey(time, timeZone) {
 			}
 			return { version: PRICES_VERSION, currency: codeOf(doc), unit: PRICES_UNIT, models: models };
 		}
-		//#endregion
 
+		/**
+		 * Localized labels of the price page's manual add-model inputs: the
+		 * placeholder and the screen-reader name for provider and model.
+		 * @returns `{provider, model}` text in the active language.
+		 */
+		function manualModelLabels() {
+			return { provider: t('label.provider'), model: t('label.model') };
+		}
+
+		//#endregion
+		//#region usage core
+		// The money path over one snapshot and one price document: pure, shared by
+		// the usage page and the sidebar, and importable by tests without a DOM.
+
+		/** Fallback palette when a caller does not pass the themed series list. */
+		var DEFAULT_SERIES = [
+			'var(--uq-series-0)', 'var(--uq-series-1)', 'var(--uq-series-2)', 'var(--uq-series-3)',
+			'var(--uq-series-4)', 'var(--uq-series-5)', 'var(--uq-series-6)', 'var(--uq-series-7)',
+		];
+
+		/**
+		 * Aggregate per-model bands and per-session cost out of the snapshot. This
+		 * is the page's only money path: the sidebar total, the model table, the
+		 * session table and the provider card all read what it computed.
+		 *
+		 * Mixed histories are priced honestly: bands cover the sessions that have
+		 * hour detail, every remaining token (old sessions without bands, or bands
+		 * dropped by the host's payload cap) is priced at the model's first priced
+		 * period and marks the model and the warning as an estimate.
+		 * @param snapshot - corpus snapshot.
+		 * @param doc - price document.
+		 * @param series - optional palette; defaults to the bundled series colours.
+		 * @returns derived view data.
+		 */
+		function deriveUsage(snapshot, doc, series) {
+			var palette = Array.isArray(series) && series.length > 0 ? series : DEFAULT_SERIES;
+			var source = snapshot !== null && typeof snapshot === 'object' ? snapshot : {};
+			var models = Array.isArray(source.models) ? source.models : [];
+			var sessions = Array.isArray(source.sessions) ? source.sessions : [];
+			var priceModels = doc !== null && doc !== undefined && doc.models !== null && doc.models !== undefined ? doc.models : {};
+			var bands = {};
+			var results = [];
+			var colors = {};
+			var bandsOmitted = false;
+			sessions.forEach(function (session) {
+				if (session === null || typeof session !== 'object') return;
+				if (session.bandsOmitted === true) bandsOmitted = true;
+				var sessionModels = Array.isArray(session.models) ? session.models : [];
+				sessionModels.forEach(function (model) {
+					if (model === null || typeof model !== 'object') return;
+					if (model.bands !== null && model.bands !== undefined) {
+						var target = bands[model.key];
+						if (target === undefined) target = bands[model.key] = {};
+						mergeBands(target, model.bands);
+					}
+				});
+			});
+			var money = 0;
+			var priced = 0;
+			var fallbackModel = false;
+			models.forEach(function (model) {
+				if (model === null || typeof model !== 'object') return;
+				var rules = priceModels[model.key] || null;
+				var modelBands = bands[model.key] || {};
+				var modelCost = moneyOf(rules, model, modelBands);
+				if (modelCost !== null) {
+					priced += 1;
+					money += modelCost.value;
+					if (!modelCost.exact) fallbackModel = true;
+				}
+				results.push({
+					model: model,
+					rules: rules,
+					bands: modelBands,
+					money: modelCost === null ? null : modelCost.value,
+					// Whether this one model's figure came from hour bands alone or
+					// also from a flat fallback rate: the warning is per model.
+					exact: modelCost === null || modelCost.exact,
+					// One colour per model, resolved here so the composition bar, the
+					// daily chart and every share track paint the same model the same
+					// way. The palette is assigned by position in `snapshot.models`,
+					// which is the order all three surfaces already read.
+					color: palette[results.length % palette.length],
+				});
+			});
+			results.forEach(function (row) {
+				colors[row.model.key] = row.color;
+			});
+			var fallbackSession = false;
+			var sessionRows = sessions.map(function (session) {
+				var sessionMoney = null;
+				var complete = true;
+				var allExact = true;
+				var cost = 0;
+				var sessionModels = session !== null && typeof session === 'object' && Array.isArray(session.models) ? session.models : [];
+				sessionModels.forEach(function (model) {
+					if (model === null || typeof model !== 'object') return;
+					var modelCost = moneyOf(priceModels[model.key] || null, model);
+					if (modelCost === null) {
+						complete = false;
+						return;
+					}
+					cost += modelCost.value;
+					if (!modelCost.exact) allExact = false;
+				});
+				if (complete) sessionMoney = cost;
+				if (complete && !allExact) fallbackSession = true;
+				return { session: session, money: sessionMoney, exact: complete && allExact };
+			});
+			return {
+				models: results,
+				sessions: sessionRows,
+				money: money,
+				priced: priced,
+				// `exact` is false whenever any priced model or priced session needed
+				// the flat fallback or the host flagged omitted hour bands.
+				partialMoney: fallbackModel || fallbackSession || bandsOmitted || source.bandsDropped === true,
+				bands: bands,
+				// Model key → series colour, for the session rows: a session draws its
+				// own models inside one track, so it must ask what each key is painted.
+				colors: colors,
+			};
+		}
+
+		/**
+		 * Price-page estimate for one model entry over the whole snapshot. Missing
+		 * hour detail is priced with the same fallback as `deriveUsage`, so a
+		 * model without bands shows an estimate instead of a dash and a mixed
+		 * model's estimate agrees with its usage row.
+		 * @param snapshot - corpus snapshot.
+		 * @param key - route key.
+		 * @param entry - draft or saved price entry (string or numeric rates).
+		 * @returns `{value, exact}`, or `null` when the entry carries no price.
+		 */
+		function estimateModel(snapshot, key, entry) {
+			if (entry === null || entry === undefined || snapshot === null || snapshot === undefined) return null;
+			var periods = Array.isArray(entry.periods) ? entry.periods : [];
+			var numeric = {
+				periods: periods.map(function (period) {
+					var rates = numericRates(period);
+					var copy = {};
+					for (var name in period) {
+						if (Object.prototype.hasOwnProperty.call(period, name)) copy[name] = period[name];
+					}
+					copy.input = rates.input;
+					copy.output = rates.output;
+					copy.cacheRead = rates.cacheRead;
+					return copy;
+				}),
+			};
+			var aggregated = {};
+			var totals = { uncachedInput: 0, output: 0, cacheRead: 0 };
+			var sessions = Array.isArray(snapshot.sessions) ? snapshot.sessions : [];
+			sessions.forEach(function (session) {
+				if (session === null || typeof session !== 'object' || !Array.isArray(session.models)) return;
+				session.models.forEach(function (model) {
+					if (model === null || typeof model !== 'object' || model.key !== key) return;
+					totals.uncachedInput += Number(model.uncachedInput) || 0;
+					totals.output += Number(model.output) || 0;
+					totals.cacheRead += Number(model.cacheRead) || 0;
+					if (model.bands !== null && model.bands !== undefined) mergeBands(aggregated, model.bands);
+				});
+			});
+			return moneyOf(numeric, totals, aggregated);
+		}
+
+		//#endregion
 		//#region stores
+
 		/**
 		 * The host's snapshot store: one value, one subscriber list, and exactly the
 		 * shape `useSyncExternalStore` asks for. A build without the module falls
@@ -1473,7 +1841,6 @@ function zoneDayKey(time, timeZone) {
 			provider: null,
 			model: null,
 			total: 0,
-			requests: 0,
 			buckets: null,
 			bands: null,
 			bandCount: 0,
@@ -1502,7 +1869,6 @@ function zoneDayKey(time, timeZone) {
 				&& current.provider === next.provider
 				&& current.model === next.model
 				&& current.total === next.total
-				&& current.requests === next.requests
 				&& current.title === next.title
 				&& current.bandCount === next.bandCount) {
 				return;
@@ -1518,7 +1884,7 @@ function zoneDayKey(time, timeZone) {
 		 * empty document, and saving it would overwrite the real file with numbers
 		 * the user never saw.
 		 */
-		var pricesStore = createSnapshotStore({ doc: null, status: 'idle', error: null, file: null, loaded: false });
+		var pricesStore = createSnapshotStore({ doc: null, status: 'idle', error: null, errorCode: null, file: null, loaded: false });
 
 		/** @param listener - change callback. @returns an unsubscribe function. */
 		function pricesSubscribe(listener) {
@@ -1583,9 +1949,9 @@ function zoneDayKey(time, timeZone) {
 		 * One JSON round trip with the shared accept header, a bounded wait and a
 		 * tolerant body read.
 		 *
-		 * The deadline is what keeps the page out of a permanent loading state: a
-		 * host that never answers (a stalled build, a dropped socket) used to leave
-		 * `loading` true forever, which also disabled the refresh button.
+		 * The deadline bounds the wait so a host that never answers (a stalled
+		 * build, a dropped socket) cannot leave the page in a permanent loading
+		 * state that also disables the refresh button.
 		 * @param path - request path.
 		 * @param init - optional fetch init.
 		 * @returns `{ok, data}`; `data` is `null` when the body was not JSON.
@@ -1628,54 +1994,101 @@ function zoneDayKey(time, timeZone) {
 
 		/**
 		 * Fetch the host's price document.
+		 * Only HTTP 2xx + `{ok:true, doc}` marks the store `loaded`. A corrupt or
+		 * unreadable file (HTTP 422 `{ok:false,error:'prices-unreadable'}`) leaves
+		 * `loaded:false`, exposes a localized error and never replaces the document
+		 * with a fabricated empty table, so saving stays disabled until a read
+		 * succeeds.
 		 * @returns whether the read produced a document.
 		 */
 		async function loadPrices() {
-			pricesPatch({ status: 'loading', error: null });
+			pricesPatch({ status: 'loading', error: null, errorCode: null });
 			try {
 				var result = await requestJson(PRICES_PATH);
 				var payload = result.data;
-				if (payload !== null && typeof payload === 'object' && payload.ok === true && payload.doc !== null && typeof payload.doc === 'object') {
-					pricesPatch({ doc: payload.doc, status: 'ready', error: null, loaded: true, file: typeof payload.file === 'string' ? payload.file : null });
+				if (result.ok === true && payload !== null && typeof payload === 'object' && payload.ok === true
+					&& payload.doc !== null && typeof payload.doc === 'object') {
+					pricesPatch({
+						doc: payload.doc,
+						status: 'ready',
+						error: null,
+						errorCode: null,
+						loaded: true,
+						file: typeof payload.file === 'string' ? payload.file : pricesRecord().file,
+					});
 					cachePrices(payload.doc);
 					return true;
 				}
-				pricesPatch({ status: 'error', error: 'error.prices' });
+				var code = payload !== null && typeof payload === 'object' && typeof payload.error === 'string' ? payload.error : null;
+				pricesPatch({
+					status: 'error',
+					error: code === 'prices-unreadable' ? 'error.pricesUnreadable' : 'error.prices',
+					errorCode: code,
+					loaded: false,
+				});
 				return false;
 			} catch (error) {
-				pricesPatch({ status: 'error', error: 'error.prices' });
+				pricesPatch({ status: 'error', error: 'error.prices', errorCode: null, loaded: false });
 				return false;
 			}
 		}
 
+		/** In-flight save: concurrent callers share one PUT and one result. */
+		var savePricesInFlight = null;
+
 		/**
-		 * Persist one draft price document.
+		 * Persist one draft price document. Only one PUT may be in flight: a
+		 * second call (double click, two handlers) joins the running save instead
+		 * of sending another body. The in-flight slot clears when the request
+		 * settles, so a failed save can be retried and a later edit can save again.
 		 * @param payload - host-shaped price document.
 		 * @returns `{ok:true}` or `{ok:false, error, detail}`.
 		 */
-		async function savePrices(payload) {
-			pricesPatch({ status: 'saving', error: null });
-			try {
-				var result = await requestJson(PRICES_PATH, {
-					method: 'PUT',
-					headers: {
-						'content-type': 'application/json',
-						'x-usage-quota-action': 'save',
-					},
-					body: JSON.stringify(payload),
-				});
-				var data = result.data;
-				if (result.ok && data !== null && typeof data === 'object' && data.ok === true) {
-					pricesPatch({ doc: data.doc, status: 'ready', error: null, loaded: true });
-					cachePrices(data.doc);
-					return { ok: true };
+		function savePrices(payload) {
+			if (savePricesInFlight !== null) return savePricesInFlight;
+			var run = (async function () {
+				pricesPatch({ status: 'saving', error: null, errorCode: null });
+				try {
+					var result = await requestJson(PRICES_PATH, {
+						method: 'PUT',
+						headers: {
+							'content-type': 'application/json',
+							'x-usage-quota-action': 'save',
+						},
+						body: JSON.stringify(payload),
+					});
+					var data = result.data;
+					if (result.ok === true && data !== null && typeof data === 'object' && data.ok === true) {
+						if (data.doc !== null && typeof data.doc === 'object') {
+							pricesPatch({ doc: data.doc, status: 'ready', error: null, errorCode: null, loaded: true });
+							cachePrices(data.doc);
+						} else {
+							await loadPrices();
+						}
+						return { ok: true };
+					}
+					var code = data !== null && typeof data === 'object' && typeof data.error === 'string' ? data.error : null;
+					var unreadable = code === 'prices-unreadable';
+					pricesPatch({
+						status: 'error',
+						error: unreadable ? 'error.pricesUnreadable' : 'error.save',
+						errorCode: code,
+						loaded: unreadable ? false : pricesRecord().loaded === true,
+					});
+					return {
+						ok: false,
+						error: code === null || code === '' ? 'error.save' : code,
+						detail: data !== null && typeof data === 'object' && data.detail !== undefined ? data.detail : null,
+					};
+				} catch (error) {
+					pricesPatch({ status: 'error', error: 'error.save', errorCode: null });
+					return { ok: false, error: 'error.save', detail: null };
+				} finally {
+					savePricesInFlight = null;
 				}
-				pricesPatch({ status: 'error', error: 'error.save' });
-				return { ok: false, error: data !== null && typeof data === 'object' && typeof data.error === 'string' ? data.error : 'error.save', detail: data !== null && typeof data === 'object' ? data.detail : null };
-			} catch (error) {
-				pricesPatch({ status: 'error', error: 'error.save' });
-				return { ok: false, error: 'error.save', detail: null };
-			}
+			})();
+			savePricesInFlight = run;
+			return run;
 		}
 
 		/** Snapshot store shared by both pages. */
@@ -2036,8 +2449,8 @@ function zoneDayKey(time, timeZone) {
 		function useModelCatalog() {
 			React.useSyncExternalStore(catalogSubscribe, catalogSnapshot);
 		}
-		//#endregion
 
+		//#endregion
 		//#region primitives
 		/**
 		 * Pick a host primitive, or a local fallback.
@@ -2210,7 +2623,6 @@ function zoneDayKey(time, timeZone) {
 			}
 		};
 		//#endregion
-
 		//#region styles
 		var CSS = [
 			// Chart palette, declared once for both surfaces (see `SERIES` in
@@ -2461,7 +2873,6 @@ function zoneDayKey(time, timeZone) {
 			}
 		}
 		//#endregion
-
 		//#region small components
 		/**
 		 * One KPI card.
@@ -2534,22 +2945,6 @@ function zoneDayKey(time, timeZone) {
 						background: props.color === undefined || props.color === null ? undefined : props.color,
 					},
 				}));
-		}
-
-		/**
-		 * The token classes of one record as a plain-text line. Text is preferred
-		 * over a stacked bar here: the exact numbers are what the page is read for,
-		 * and a bar at this size only hides them.
-		 * @param record - one token total record.
-		 * @returns the display text.
-		 */
-		function bucketText(record) {
-			var source = record === null || record === undefined ? {} : record;
-			return [
-				t('kpi.uncached') + ' ' + fmtTokens(source.uncachedInput || 0),
-				t('kpi.output') + ' ' + fmtTokens(source.output || 0),
-				t('th.rate.cacheRead') + ' ' + fmtTokens(source.cacheRead || 0),
-			].join(' · ');
 		}
 
 		/**
@@ -2726,7 +3121,6 @@ function zoneDayKey(time, timeZone) {
 				h('span', { className: 'uq-note' }, props.caption));
 		}
 		//#endregion
-
 		//#region sidebar entry
 		/**
 		 * Sidebar footer row: icon, label, and the measured usage on the right.
@@ -2757,7 +3151,7 @@ function zoneDayKey(time, timeZone) {
 			// looked up by route key, so switching model moves the number.
 			var corpus = React.useMemo(function () {
 				if (scope !== 'total' || routeKey === null || snapshot === null || snapshot === undefined) return null;
-				var derived = deriveUsage(snapshot, doc);
+				var derived = deriveUsage(snapshot, doc, SERIES);
 				var row = null;
 				for (var index = 0; index < derived.models.length; index += 1) {
 					if (derived.models[index].model.key === routeKey) {
@@ -2910,7 +3304,6 @@ function zoneDayKey(time, timeZone) {
 					model: model,
 					title: title,
 					total: entry === null ? 0 : entry.total || 0,
-					requests: entry === null ? 0 : entry.requests || 0,
 					buckets: entry === null ? null : {
 						uncachedInput: entry.uncachedInput || 0,
 						output: entry.output || 0,
@@ -2938,95 +3331,9 @@ function zoneDayKey(time, timeZone) {
 			return null;
 		}
 		//#endregion
-
 		//#region usage page
-		/**
-		 * Aggregate per-model bands and per-session cost out of the snapshot. This
-		 * is the page's only money path: the sidebar total, the model table, the
-		 * session table and the provider card all read what it computed.
-		 * @param snapshot - corpus snapshot.
-		 * @param doc - price document.
-		 * @returns derived view data.
-		 */
-		function deriveUsage(snapshot, doc) {
-			var models = Array.isArray(snapshot.models) ? snapshot.models : [];
-			var sessions = Array.isArray(snapshot.sessions) ? snapshot.sessions : [];
-			var priceModels = doc !== null && doc !== undefined && doc.models !== null && doc.models !== undefined ? doc.models : {};
-			var bands = {};
-			var results = [];
-			var colors = {};
-			var bandsOmitted = false;
-			sessions.forEach(function (session) {
-				if (session.bandsOmitted === true) bandsOmitted = true;
-				session.models.forEach(function (model) {
-					if (model.bands !== null && model.bands !== undefined) {
-						mergeBands(bands[model.key] === undefined ? (bands[model.key] = {}) : bands[model.key], model.bands);
-					}
-				});
-			});
-			var money = 0;
-			var priced = 0;
-			var partialMoney = false;
-			models.forEach(function (model) {
-				var rules = priceModels[model.key] || null;
-				var modelBands = bands[model.key] || {};
-				var modelCost = moneyOf(rules, model, modelBands);
-				if (modelCost !== null) {
-					priced += 1;
-					money += modelCost.value;
-					if (!modelCost.exact) partialMoney = true;
-				}
-				results.push({
-					model: model,
-					rules: rules,
-					bands: modelBands,
-					money: modelCost === null ? null : modelCost.value,
-					// Whether this one model's figure came from hour bands or from the
-					// headline rate: the sidebar's warning is per model, not per corpus.
-					exact: modelCost === null || modelCost.exact,
-					// One colour per model, resolved here so the composition bar, the
-					// daily chart and every share track paint the same model the same
-					// way. The palette is assigned by position in `snapshot.models`,
-					// which is the order all three surfaces already read.
-					color: SERIES[results.length % SERIES.length],
-				});
-			});
-			results.forEach(function (row) {
-				colors[row.model.key] = row.color;
-			});
-			var sessionRows = sessions.map(function (session) {
-				var sessionMoney = null;
-				var complete = true;
-				var cost = 0;
-				session.models.forEach(function (model) {
-					var modelCost = moneyOf(priceModels[model.key] || null, model);
-					if (modelCost === null) {
-						complete = false;
-						return;
-					}
-					cost += modelCost.value;
-				});
-				if (complete) sessionMoney = cost;
-				return { session: session, money: sessionMoney };
-			});
-			var bucketTotals = {
-				uncachedInput: snapshot.totals?.uncachedInput || 0,
-				output: snapshot.totals?.output || 0,
-				cacheRead: snapshot.totals?.cacheRead || 0,
-			};
-			return {
-				models: results,
-				sessions: sessionRows,
-				money: money,
-				priced: priced,
-				partialMoney: partialMoney || bandsOmitted,
-				buckets: bucketTotals,
-				bands: bands,
-				// Model key → series colour, for the session rows: a session draws its
-				// own models inside one track, so it must ask what each key is painted.
-				colors: colors,
-			};
-		}
+		// `deriveUsage` and `estimateModel` live in usage-core.js: one pure money
+		// path shared with the sidebar and imported directly by tests.
 
 		/**
 		 * The denominator of every cache-hit rate on the page: cache read against
@@ -3399,7 +3706,7 @@ function zoneDayKey(time, timeZone) {
 					? h('div', { className: 'uq-subList' },
 						models.map(function (model) {
 							var rules = props.priceModels[model.key] || null;
-							var modelMoney = moneyOf(rules, model, model.bands || {});
+							var modelMoney = moneyOf(rules, model);
 							var modelShare = shareOf(model.total || 0, total);
 							var modelBreak = bucketText(model);
 							var modelLabel = modelLabelOf(model.provider, model.model);
@@ -3557,7 +3864,9 @@ function zoneDayKey(time, timeZone) {
 		}
 
 		/**
-		 * Daily tokens per model over the last 30 days, one line per model.
+		 * Daily tokens per model over the selected chart span (7 or 30 days), one
+		 * line per model. The window constants come from `lib/shared.js`, the same
+		 * source the host uses for its history limits.
 		 *
 		 * The window is the HOST's calendar day, not the browser's: the host
 		 * buckets every token into its own local day, so a browser in another time
@@ -3576,7 +3885,7 @@ function zoneDayKey(time, timeZone) {
 			var spanState = React.useState(spanModeStored);
 			var span = spanState[0];
 			var setSpan = spanState[1];
-			var spanDays = span === 'week' ? 7 : 30;
+			var spanDays = span === 'week' ? CHART_WEEK_DAYS : CHART_DAYS;
 			var days = dayWindow(hostToday(props.timezone), spanDays);
 			var series = (Array.isArray(props.models) ? props.models : []).map(function (row, index) {
 				var byDay = row.model.days !== null && typeof row.model.days === 'object' ? row.model.days : {};
@@ -3787,8 +4096,8 @@ function zoneDayKey(time, timeZone) {
 		 * Paint one heat cell from its share of the peak.
 		 *
 		 * One hue with a ramp of mixes, not a categorical colour: intensity is the
-		 * value being encoded, and the neutral brand alias used to make the whole
-		 * grid read as "empty" on the dark theme.
+		 * value being encoded, and a neutral brand alias would make the whole grid
+		 * read as "empty" on the dark theme.
 		 * @param ratio - cell value ÷ peak, in `[0,1]`.
 		 * @returns a `background` value, or `undefined` for an empty cell.
 		 */
@@ -4074,7 +4383,7 @@ function zoneDayKey(time, timeZone) {
 			var snapshotValue = snapshot;
 			var derived = React.useMemo(function () {
 				if (snapshotValue === null) return null;
-				return deriveUsage(snapshotValue, doc);
+				return deriveUsage(snapshotValue, doc, SERIES);
 			}, [snapshotValue, doc]);
 			var header = h('header', { className: 'uq-head' },
 				h('div', { className: 'uq-headMain' },
@@ -4270,7 +4579,6 @@ function zoneDayKey(time, timeZone) {
 				h('div', { className: 'uq-wrap' }, header, body));
 		}
 		//#endregion
-
 		//#region price page
 		/**
 		 * Weekday selector: the host's own buttons, so the chips are the same
@@ -4723,9 +5031,9 @@ function zoneDayKey(time, timeZone) {
 			 * @returns whether a price, saved or drafted, would go with it.
 			 */
 			var wouldDropPrice = function (key) {
-				if (pricedOf(key)) return true;
+				var drafted = draft !== null && draft !== undefined && draft.models !== null && draft.models !== undefined ? draft.models[key] : undefined;
 				var saved = doc !== null && doc !== undefined && doc.models !== null && doc.models !== undefined ? doc.models[key] : undefined;
-				return saved !== undefined && saved !== null && hasPrice(saved) === true;
+				return shouldConfirmRemove(drafted, saved);
 			};
 			/**
 			 * The editor's delete: immediate when nothing but an empty row would go.
@@ -4778,21 +5086,21 @@ function zoneDayKey(time, timeZone) {
 				var usage = snapshot !== null && Array.isArray(snapshot.models) ? snapshot.models : [];
 				usage.forEach(function (model) {
 					seen[model.key] = true;
-					list.push({ key: model.key, provider: model.provider, model: model.model, total: model.total, requests: model.requests, sessions: model.sessions });
+					list.push({ key: model.key, provider: model.provider, model: model.model, total: model.total });
 				});
 				var priced = doc !== null && doc !== undefined && doc.models !== null && typeof doc.models === 'object' ? doc.models : {};
 				Object.keys(priced).forEach(function (key) {
 					if (seen[key] === true) return;
 					seen[key] = true;
 					var parts = key.split('\u0000');
-					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0, requests: 0, sessions: 0 });
+					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0 });
 				});
 				var extra = draft !== null && draft !== undefined && draft.models !== null ? draft.models : {};
 				Object.keys(extra).forEach(function (key) {
 					if (seen[key] === true) return;
 					seen[key] = true;
 					var parts = key.split('\u0000');
-					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0, requests: 0, sessions: 0 });
+					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0 });
 				});
 				list.sort(function (left, right) {
 					return (right.total || 0) - (left.total || 0) || left.model.localeCompare(right.model);
@@ -4813,40 +5121,13 @@ function zoneDayKey(time, timeZone) {
 			var validation = draftActions.validation;
 			var pricedOf = function (key) {
 				var entry = draft !== null && draft !== undefined && draft.models !== null ? draft.models[key] : undefined;
-				if (entry === undefined) return false;
-				return hasPrice(entry) === true || (entry.periods || []).some(function (period) {
-					return hasPrice({ default: period, periods: [] });
-				});
+				return draftEntryHasPrice(entry);
 			};
-			/**
-			 * Sum the hour bands of one model across every session, then price them
-			 * under one entry — the draft and the saved document each get their own
-			 * number so the editor can show both.
-			 * @param key - route key.
-			 * @param entry - price entry, or `null`.
-			 * @returns the amount, or `null` when there is nothing to price.
-			 */
-			var estimateOf = function (key, entry) {
-				if (entry === null || entry === undefined || snapshot === null || !hasPrice(entry)) return null;
-				var aggregated = {};
-				(snapshot.sessions || []).forEach(function (session) {
-					session.models.forEach(function (model) {
-						if (model.key !== key) return;
-						if (model.bands === null || model.bands === undefined) return;
-						mergeBands(aggregated, model.bands);
-					});
-				});
-				if (Object.keys(aggregated).length === 0) return null;
-				var numeric = {
-					default: numericRates(entry.default),
-					periods: (entry.periods || []).map(function (period) {
-						return Object.assign({}, period, numericRates(period));
-					}),
-				};
-				return costOfBands(aggregated, numeric);
-			};
-			var draftEstimate = activeEntry === undefined ? null : estimateOf(activeKey, activeEntry);
-			var savedEstimate = estimateOf(activeKey, savedEntry);
+			// The draft and the saved document each get their own estimate from the
+			// same pure path as the usage tables: sessions without hour bands (or
+			// whose bands were truncated) fall back to the first priced period.
+			var draftEstimate = activeEntry === undefined ? null : estimateModel(snapshot, activeKey, activeEntry);
+			var savedEstimate = estimateModel(snapshot, activeKey, savedEntry);
 			var addPeriod = function () {
 				var current = draftActions.ensureEntry(activeKey);
 				var periods = Array.isArray(current.periods) ? current.periods.slice() : [];
@@ -4956,7 +5237,9 @@ function zoneDayKey(time, timeZone) {
 			};
 			var save = async function () {
 				if (draft === null) return;
-				if (pricesRecord().loaded !== true) {
+				var record = pricesRecord();
+				if (record.status === 'saving') return;
+				if (record.loaded !== true) {
 					setStatus({ tone: 'error', text: t('tip.saveBlocked') });
 					return;
 				}
@@ -4971,7 +5254,12 @@ function zoneDayKey(time, timeZone) {
 					setStatus({ tone: 'ok', text: t('label.savedAt') });
 					void loadSnapshot(true);
 				} else {
-					setStatus({ tone: 'error', text: t('error.save') + (result.error === undefined ? '' : ' · ' + String(result.error)) });
+					setStatus({
+						tone: 'error',
+						text: result.error === 'prices-unreadable'
+							? t('error.pricesUnreadable')
+							: t('error.save') + (result.error === undefined || result.error === 'error.save' ? '' : ' · ' + String(result.error)),
+					});
 				}
 			};
 			var commitAddModel = function () {
@@ -5090,9 +5378,10 @@ function zoneDayKey(time, timeZone) {
 					h('span', { className: 'uq-fieldLabel' }, t('label.currencyCode')),
 					h(Boundary, { fallback: null }, currencyControl),
 					h('span', { className: 'uq-note uq-grow' }, t('label.currency'))));
-			// The save button stays inert until a document has really been read: a
-			// draft painted from the local cache would otherwise replace the file.
-			var canSave = prices.loaded === true && draftActions.dirty === true;
+			// The save button stays inert until a document has really been read and
+			// while a save or reload is in flight: a cached draft must never replace
+			// the file, and a double click must not send two bodies.
+			var canSave = canSavePrices(prices, draftActions.dirty);
 			var saveButton = h(Button, {
 				variant: 'primary',
 				size: 'sm',
@@ -5115,7 +5404,9 @@ function zoneDayKey(time, timeZone) {
 							if (typeof props.openPanel === 'function') props.openPanel('usage-quota');
 						},
 					}, t('action.back')),
-					prices.loaded === true ? saveButton : tipped(saveButton, t('tip.saveBlocked')),
+					prices.loaded !== true
+						? tipped(saveButton, t('tip.saveBlocked'))
+						: prices.status === 'saving' ? tipped(saveButton, t('label.saving')) : saveButton,
 					h(Button, {
 						variant: 'outline',
 						size: 'sm',
@@ -5136,7 +5427,14 @@ function zoneDayKey(time, timeZone) {
 					+ (priceFile === null || priceFile === undefined ? '' : ' · ' + priceFile)
 					// A read failure is also why saving stays disabled; say it here,
 					// because a disabled button cannot be hovered for its tooltip.
-					+ (prices.loaded === true ? '' : ' · ' + t('tip.saveBlocked')));
+					+ (prices.loaded === true ? '' : ' · ' + t('tip.saveBlocked')),
+					prices.loaded === true ? null : h(Button, {
+						variant: 'outline',
+						size: 'sm',
+						onClick: function () {
+							void loadPrices();
+						},
+					}, t('action.refresh')));
 			}
 			var notice = null;
 			if (status !== null && Toast !== null) {
@@ -5152,14 +5450,15 @@ function zoneDayKey(time, timeZone) {
 			} else if (status !== null) {
 				banner = h('div', { className: status.tone === 'error' ? 'uq-error' : 'uq-hint' }, status.text);
 			}
+			var manualLabels = manualModelLabels();
 			var addControls = h('div', { className: 'uq-inline', style: { marginTop: '8px' } },
 				addOpen
 					? h(React.Fragment, null,
 						h(Input, {
 							className: 'uq-input uq-num',
 							value: addProvider,
-							placeholder: 'provider',
-							'aria-label': 'provider',
+							placeholder: manualLabels.provider,
+							'aria-label': manualLabels.provider,
 							onChange: function (event) {
 								setAddProvider(event.target.value);
 							},
@@ -5167,8 +5466,8 @@ function zoneDayKey(time, timeZone) {
 						h(Input, {
 							className: 'uq-input uq-num',
 							value: addRoute,
-							placeholder: 'model',
-							'aria-label': 'model',
+							placeholder: manualLabels.model,
+							'aria-label': manualLabels.model,
 							onChange: function (event) {
 								setAddRoute(event.target.value);
 							},
@@ -5215,8 +5514,8 @@ function zoneDayKey(time, timeZone) {
 					{ value: 'weekday', label: t('help.weekday') },
 				];
 				if (modeValue === 'custom') modeItems.push({ value: 'custom', label: t('help.custom') });
-				// All-day pricing needs no schedule fields: one rate row, exactly the
-				// shape the retired fallback block had.
+				// All-day pricing needs no schedule fields: one rate row bound to the
+				// single all-day period.
 				var allDayRates = entryMode === 'allday'
 					? h(RateFields, {
 						values: entry.periods[0],
@@ -5279,8 +5578,8 @@ function zoneDayKey(time, timeZone) {
 							h('span', { className: 'uq-fieldLabel' }, t('label.preview')),
 							h(WeekGrid, { periods: entry.periods })),
 						h('div', { className: 'uq-split' },
-							h('span', { className: 'uq-hint' }, t('label.estimate') + ': ' + (draftEstimate === null ? '—' : fmtMoney(draftEstimate))),
-							h('span', { className: 'uq-hint' }, t('label.savedEstimate') + ': ' + (savedEstimate === null ? '—' : fmtMoney(savedEstimate)))),
+							h('span', { className: 'uq-hint' }, t('label.estimate') + ': ' + (draftEstimate === null ? '—' : fmtMoney(draftEstimate.value))),
+							h('span', { className: 'uq-hint' }, t('label.savedEstimate') + ': ' + (savedEstimate === null ? '—' : fmtMoney(savedEstimate.value)))),
 						h('div', { className: 'uq-split' },
 							h(Button, { variant: 'outline', size: 'sm', onClick: copyToAll }, t('action.applyAll')),
 							h(Button, {
@@ -5353,9 +5652,9 @@ function zoneDayKey(time, timeZone) {
 					try {
 						locale.register(NS, { zh: TEXT.zh, en: TEXT.en });
 						var bound = typeof locale.bind === 'function' ? locale.bind(NS) : null;
-						if (typeof bound === 'function') hostTranslate = bound;
+						setHostTranslate(typeof bound === 'function' ? bound : null);
 					} catch (error) {
-						hostTranslate = null;
+						setHostTranslate(null);
 					}
 				}
 				bootstrapPrices();

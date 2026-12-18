@@ -450,9 +450,9 @@
 			 * @returns whether a price, saved or drafted, would go with it.
 			 */
 			var wouldDropPrice = function (key) {
-				if (pricedOf(key)) return true;
+				var drafted = draft !== null && draft !== undefined && draft.models !== null && draft.models !== undefined ? draft.models[key] : undefined;
 				var saved = doc !== null && doc !== undefined && doc.models !== null && doc.models !== undefined ? doc.models[key] : undefined;
-				return saved !== undefined && saved !== null && hasPrice(saved) === true;
+				return shouldConfirmRemove(drafted, saved);
 			};
 			/**
 			 * The editor's delete: immediate when nothing but an empty row would go.
@@ -505,21 +505,21 @@
 				var usage = snapshot !== null && Array.isArray(snapshot.models) ? snapshot.models : [];
 				usage.forEach(function (model) {
 					seen[model.key] = true;
-					list.push({ key: model.key, provider: model.provider, model: model.model, total: model.total, requests: model.requests, sessions: model.sessions });
+					list.push({ key: model.key, provider: model.provider, model: model.model, total: model.total });
 				});
 				var priced = doc !== null && doc !== undefined && doc.models !== null && typeof doc.models === 'object' ? doc.models : {};
 				Object.keys(priced).forEach(function (key) {
 					if (seen[key] === true) return;
 					seen[key] = true;
 					var parts = key.split('\u0000');
-					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0, requests: 0, sessions: 0 });
+					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0 });
 				});
 				var extra = draft !== null && draft !== undefined && draft.models !== null ? draft.models : {};
 				Object.keys(extra).forEach(function (key) {
 					if (seen[key] === true) return;
 					seen[key] = true;
 					var parts = key.split('\u0000');
-					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0, requests: 0, sessions: 0 });
+					list.push({ key: key, provider: parts[0] || '', model: parts[1] || key, total: 0 });
 				});
 				list.sort(function (left, right) {
 					return (right.total || 0) - (left.total || 0) || left.model.localeCompare(right.model);
@@ -540,40 +540,13 @@
 			var validation = draftActions.validation;
 			var pricedOf = function (key) {
 				var entry = draft !== null && draft !== undefined && draft.models !== null ? draft.models[key] : undefined;
-				if (entry === undefined) return false;
-				return hasPrice(entry) === true || (entry.periods || []).some(function (period) {
-					return hasPrice({ default: period, periods: [] });
-				});
+				return draftEntryHasPrice(entry);
 			};
-			/**
-			 * Sum the hour bands of one model across every session, then price them
-			 * under one entry — the draft and the saved document each get their own
-			 * number so the editor can show both.
-			 * @param key - route key.
-			 * @param entry - price entry, or `null`.
-			 * @returns the amount, or `null` when there is nothing to price.
-			 */
-			var estimateOf = function (key, entry) {
-				if (entry === null || entry === undefined || snapshot === null || !hasPrice(entry)) return null;
-				var aggregated = {};
-				(snapshot.sessions || []).forEach(function (session) {
-					session.models.forEach(function (model) {
-						if (model.key !== key) return;
-						if (model.bands === null || model.bands === undefined) return;
-						mergeBands(aggregated, model.bands);
-					});
-				});
-				if (Object.keys(aggregated).length === 0) return null;
-				var numeric = {
-					default: numericRates(entry.default),
-					periods: (entry.periods || []).map(function (period) {
-						return Object.assign({}, period, numericRates(period));
-					}),
-				};
-				return costOfBands(aggregated, numeric);
-			};
-			var draftEstimate = activeEntry === undefined ? null : estimateOf(activeKey, activeEntry);
-			var savedEstimate = estimateOf(activeKey, savedEntry);
+			// The draft and the saved document each get their own estimate from the
+			// same pure path as the usage tables: sessions without hour bands (or
+			// whose bands were truncated) fall back to the first priced period.
+			var draftEstimate = activeEntry === undefined ? null : estimateModel(snapshot, activeKey, activeEntry);
+			var savedEstimate = estimateModel(snapshot, activeKey, savedEntry);
 			var addPeriod = function () {
 				var current = draftActions.ensureEntry(activeKey);
 				var periods = Array.isArray(current.periods) ? current.periods.slice() : [];
@@ -683,7 +656,9 @@
 			};
 			var save = async function () {
 				if (draft === null) return;
-				if (pricesRecord().loaded !== true) {
+				var record = pricesRecord();
+				if (record.status === 'saving') return;
+				if (record.loaded !== true) {
 					setStatus({ tone: 'error', text: t('tip.saveBlocked') });
 					return;
 				}
@@ -698,7 +673,12 @@
 					setStatus({ tone: 'ok', text: t('label.savedAt') });
 					void loadSnapshot(true);
 				} else {
-					setStatus({ tone: 'error', text: t('error.save') + (result.error === undefined ? '' : ' · ' + String(result.error)) });
+					setStatus({
+						tone: 'error',
+						text: result.error === 'prices-unreadable'
+							? t('error.pricesUnreadable')
+							: t('error.save') + (result.error === undefined || result.error === 'error.save' ? '' : ' · ' + String(result.error)),
+					});
 				}
 			};
 			var commitAddModel = function () {
@@ -817,9 +797,10 @@
 					h('span', { className: 'uq-fieldLabel' }, t('label.currencyCode')),
 					h(Boundary, { fallback: null }, currencyControl),
 					h('span', { className: 'uq-note uq-grow' }, t('label.currency'))));
-			// The save button stays inert until a document has really been read: a
-			// draft painted from the local cache would otherwise replace the file.
-			var canSave = prices.loaded === true && draftActions.dirty === true;
+			// The save button stays inert until a document has really been read and
+			// while a save or reload is in flight: a cached draft must never replace
+			// the file, and a double click must not send two bodies.
+			var canSave = canSavePrices(prices, draftActions.dirty);
 			var saveButton = h(Button, {
 				variant: 'primary',
 				size: 'sm',
@@ -842,7 +823,9 @@
 							if (typeof props.openPanel === 'function') props.openPanel('usage-quota');
 						},
 					}, t('action.back')),
-					prices.loaded === true ? saveButton : tipped(saveButton, t('tip.saveBlocked')),
+					prices.loaded !== true
+						? tipped(saveButton, t('tip.saveBlocked'))
+						: prices.status === 'saving' ? tipped(saveButton, t('label.saving')) : saveButton,
 					h(Button, {
 						variant: 'outline',
 						size: 'sm',
@@ -863,7 +846,14 @@
 					+ (priceFile === null || priceFile === undefined ? '' : ' · ' + priceFile)
 					// A read failure is also why saving stays disabled; say it here,
 					// because a disabled button cannot be hovered for its tooltip.
-					+ (prices.loaded === true ? '' : ' · ' + t('tip.saveBlocked')));
+					+ (prices.loaded === true ? '' : ' · ' + t('tip.saveBlocked')),
+					prices.loaded === true ? null : h(Button, {
+						variant: 'outline',
+						size: 'sm',
+						onClick: function () {
+							void loadPrices();
+						},
+					}, t('action.refresh')));
 			}
 			var notice = null;
 			if (status !== null && Toast !== null) {
@@ -879,14 +869,15 @@
 			} else if (status !== null) {
 				banner = h('div', { className: status.tone === 'error' ? 'uq-error' : 'uq-hint' }, status.text);
 			}
+			var manualLabels = manualModelLabels();
 			var addControls = h('div', { className: 'uq-inline', style: { marginTop: '8px' } },
 				addOpen
 					? h(React.Fragment, null,
 						h(Input, {
 							className: 'uq-input uq-num',
 							value: addProvider,
-							placeholder: 'provider',
-							'aria-label': 'provider',
+							placeholder: manualLabels.provider,
+							'aria-label': manualLabels.provider,
 							onChange: function (event) {
 								setAddProvider(event.target.value);
 							},
@@ -894,8 +885,8 @@
 						h(Input, {
 							className: 'uq-input uq-num',
 							value: addRoute,
-							placeholder: 'model',
-							'aria-label': 'model',
+							placeholder: manualLabels.model,
+							'aria-label': manualLabels.model,
 							onChange: function (event) {
 								setAddRoute(event.target.value);
 							},
@@ -942,8 +933,8 @@
 					{ value: 'weekday', label: t('help.weekday') },
 				];
 				if (modeValue === 'custom') modeItems.push({ value: 'custom', label: t('help.custom') });
-				// All-day pricing needs no schedule fields: one rate row, exactly the
-				// shape the retired fallback block had.
+				// All-day pricing needs no schedule fields: one rate row bound to the
+				// single all-day period.
 				var allDayRates = entryMode === 'allday'
 					? h(RateFields, {
 						values: entry.periods[0],
@@ -1006,8 +997,8 @@
 							h('span', { className: 'uq-fieldLabel' }, t('label.preview')),
 							h(WeekGrid, { periods: entry.periods })),
 						h('div', { className: 'uq-split' },
-							h('span', { className: 'uq-hint' }, t('label.estimate') + ': ' + (draftEstimate === null ? '—' : fmtMoney(draftEstimate))),
-							h('span', { className: 'uq-hint' }, t('label.savedEstimate') + ': ' + (savedEstimate === null ? '—' : fmtMoney(savedEstimate)))),
+							h('span', { className: 'uq-hint' }, t('label.estimate') + ': ' + (draftEstimate === null ? '—' : fmtMoney(draftEstimate.value))),
+							h('span', { className: 'uq-hint' }, t('label.savedEstimate') + ': ' + (savedEstimate === null ? '—' : fmtMoney(savedEstimate.value)))),
 						h('div', { className: 'uq-split' },
 							h(Button, { variant: 'outline', size: 'sm', onClick: copyToAll }, t('action.applyAll')),
 							h(Button, {

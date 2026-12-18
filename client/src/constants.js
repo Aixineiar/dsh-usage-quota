@@ -61,3 +61,29 @@
 		/** Short month names for the English calendar header. */
 		var MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+		export {
+			NS,
+			PRICES_STORAGE_KEY,
+			SCOPE_STORAGE_KEY,
+			ARCHIVE_STORAGE_KEY,
+			HEAT_STORAGE_KEY,
+			SPAN_STORAGE_KEY,
+			MODEL_ORDER_STORAGE_KEY,
+			SESSION_ORDER_STORAGE_KEY,
+			PAGE_SIZE_STORAGE_KEY,
+			PRICES_MODEL_STORAGE_KEY,
+			SCOPE_VALUES,
+			ARCHIVE_VALUES,
+			WEEK_MONTH_VALUES,
+			ORDER_VALUES,
+			ZERO_RATE,
+			RATE_KEYS,
+			DAY_KEYS,
+			WEEK_ORDER,
+			PAGE_SIZES,
+			DEFAULT_PAGE_SIZE,
+			SERIES,
+			HEAT_HUE,
+			MONTH_SHORT,
+		};
+

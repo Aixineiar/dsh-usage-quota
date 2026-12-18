@@ -1,4 +1,9 @@
 		//#region formatting
+		import { MONTH_SHORT } from './constants.js';
+		import { t, languageFamily } from './text.js';
+		import { DEFAULT_CURRENCY, normalizeCurrency, currencySymbol } from '../../lib/shared.js';
+		import { pad2, zoneDayKey } from '../../lib/schedule.js';
+
 		/**
 		 * The currency every money string is printed in, mirroring the price
 		 * document's `currency` field. The document is the single source: changing
@@ -27,6 +32,23 @@
 			if (number >= 1e4) return (number / 1e3).toFixed(1) + 'k';
 			if (number >= 1e3) return (number / 1e3).toFixed(2) + 'k';
 			return String(Math.round(number));
+		}
+
+		/**
+		 * The four token classes of one record as a plain-text line. Total usage
+		 * includes cache writes, but only uncached input, output and cache read
+		 * carry a price, so cache write is shown as a counted-only class.
+		 * @param record - one token total record.
+		 * @returns the display text.
+		 */
+		function bucketText(record) {
+			var source = record === null || record === undefined ? {} : record;
+			return [
+				t('kpi.uncached') + ' ' + fmtTokens(source.uncachedInput || 0),
+				t('kpi.output') + ' ' + fmtTokens(source.output || 0),
+				t('th.rate.cacheRead') + ' ' + fmtTokens(source.cacheRead || 0),
+				t('kpi.cacheWrite') + ' ' + fmtTokens(source.cacheWrite || 0),
+			].join(' · ');
 		}
 
 		/**
@@ -114,13 +136,6 @@
 			return MONTH_SHORT[index];
 		}
 
-		/** @param rate - rate record. @returns the numeric value of one rate field. */
-		function rateNumber(rate, field) {
-			var raw = rate === null || rate === undefined ? undefined : rate[field];
-			var number = typeof raw === 'number' ? raw : Number(raw);
-			return Number.isFinite(number) && number > 0 ? number : 0;
-		}
-
 		/**
 		 * Today's day key in the host's own day basis, which is the day the host
 		 * bucketed history into. `zone` is the `timezone` object from the snapshot.
@@ -157,5 +172,20 @@
 			var label = zoneLabel(zone);
 			return label === '' ? '' : ' · ' + t('label.timezone') + ' ' + label;
 		}
-		//#endregion
 
+		export {
+			setActiveCurrency,
+			fmtTokens,
+			bucketText,
+			fmtMoney,
+			fmtPercent,
+			shareOf,
+			fmtAge,
+			fmtStamp,
+			fmtDay,
+			fmtMonthShort,
+			hostToday,
+			zoneLabel,
+			zoneNote,
+		};
+		//#endregion

@@ -45,9 +45,19 @@ export async function apply(ctx) {
 	// the snapshot reader all write and read the same log.
 	const archive = createArchiveStore(ctx);
 	const prices = createPricesStore(ctx);
-	const snapshot = createSnapshotSource(ctx, archive);
+	let recovery = null;
+	const snapshot = createSnapshotSource(ctx, archive, {
+		// The first snapshot waits a bounded time for the initial backfill. An
+		// expired wait is reported as `partial`; a later sweep completion marks
+		// the archive revision so an ordinary read picks the recovered rows up.
+		waitForRecovery: () => (recovery === null ? false : recovery.waitForFirstSweep()),
+	});
 	const catalog = createModelCatalog(ctx);
-	const recovery = createRecovery(ctx, archive);
+	recovery = createRecovery(ctx, archive, {
+		onSweepComplete: (written) => {
+			if (written > 0) snapshot.markArchiveDirty();
+		},
+	});
 	// DSH resolves `connection.admit()`'s `connection.authentication` through the
 	// caller's fiber; establish that fiber before the first request can arrive.
 	primeConnection(ctx);
@@ -82,8 +92,8 @@ export async function apply(ctx) {
 			return;
 		}
 		if (outcome !== 'not-ready') return;
-		// The log is still being read: queue the record behind it. Dropping it here
-		// used to lose the first events after a plugin reload for good.
+		// The log is still being read: queue the record behind it so the first
+		// events after a plugin reload reach the archive.
 		void archive.load()
 			.then(() => {
 				if (archive.upsert([row]) === 'changed') scheduleFlush();
@@ -147,6 +157,10 @@ export async function apply(ctx) {
 			try {
 				const result = await prices.save(body);
 				if (!result.ok) {
+					if (result.error === 'prices-unreadable') {
+						fail(res, 422, 'prices-unreadable');
+						return;
+					}
 					json(res, 422, { ok: false, error: result.error, detail: result.detail ?? null });
 					return;
 				}
@@ -159,7 +173,12 @@ export async function apply(ctx) {
 		}
 		if (!admit(ctx, req, res, { method: 'GET' })) return;
 		try {
-			json(res, 200, { ok: true, doc: await prices.load(), file: prices.path });
+			const result = await prices.load();
+			if (!result.ok) {
+				fail(res, 422, 'prices-unreadable');
+				return;
+			}
+			json(res, 200, { ok: true, doc: result.doc, file: prices.path });
 		} catch (error) {
 			ctx.logger?.warn?.(`usage-quota: reading prices failed (${error instanceof Error ? error.message : String(error)})`);
 			fail(res, 500, 'internal');
@@ -200,9 +219,12 @@ export async function apply(ctx) {
 	);
 	ctx.effect(
 		() => ctx.sessionProjections.onEventChanged((session, changes) => {
-			// Only a flag: wiping the memo here turned every streamed token into a
-			// full corpus rebuild.
-			snapshot.markDirty();
+			// Invalidate only this session's observation and raise a dirty flag;
+			// the memo itself stays until the rebuild interval allows a refresh.
+			const sessionId = typeof session?.id === 'string'
+				? session.id
+				: (typeof session?.header?.id === 'string' ? session.header.id : '');
+			snapshot.markDirty(sessionId);
 			for (const change of Array.isArray(changes) ? changes : []) {
 				if (change?.key !== PROJECTION_KEY) continue;
 				try {
@@ -217,13 +239,19 @@ export async function apply(ctx) {
 	ctx.effect(() => {
 		// Load once by itself: reading the log is also what drops records that no
 		// longer belong in it, so the cleanup must not wait for a recovery pass.
-		void archive.load();
+		void archive.load().catch((error) => {
+			ctx.logger?.warn?.(`usage-quota: opening the session archive failed (${error instanceof Error ? error.message : String(error)})`);
+		});
 		// First run also backfills: sessions that predate this plugin — including
 		// ones deleted before it was installed — are recovered from the host's own
 		// projection cache.
-		void recovery.sweep();
+		void recovery.sweep().catch((error) => {
+			ctx.logger?.warn?.(`usage-quota: recovery sweep failed (${error instanceof Error ? error.message : String(error)})`);
+		});
 		const timer = setInterval(() => {
-			void recovery.sweep();
+			void recovery.sweep().catch((error) => {
+				ctx.logger?.warn?.(`usage-quota: recovery sweep failed (${error instanceof Error ? error.message : String(error)})`);
+			});
 		}, RECOVERY_INTERVAL_MS);
 		if (typeof timer.unref === 'function') timer.unref();
 		// An async disposer is awaited by the host fiber, so the last increments

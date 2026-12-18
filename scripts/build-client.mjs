@@ -9,10 +9,16 @@
  *      concatenated into the single bundle, in the order listed below —
  *      the chunks share one function scope, exactly like the monolith they
  *      replace, so `var` hoisting and the `//#region` markers still work;
- *   2. the two modules both halves must share (`lib/shared.js` constants and
+ *   2. the modules both halves must share (`lib/shared.js` constants and
  *      `lib/schedule.js` calendar/pricing rules) are INLINED here by stripping
  *      their `export` keywords, which is why those files may hold nothing but
  *      plain declarations.
+ *
+ * Testable client chunks (`text`, `constants`, `format`, `pricing-core`,
+ * `pricing`, `usage-core`, `stores`) are written as real ES modules so
+ * `node --test` can import them directly. The bundler removes their `import`
+ * lines and `export` keywords; the declarations then live in the same single
+ * function scope, which is what lets the remaining page chunks call them.
  *
  * The localized plugin metadata (`locale/*.json`) is generated from
  * `client/src/text.js` so the plugin list and the page cannot drift apart.
@@ -25,7 +31,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -34,7 +40,9 @@ const CHUNKS = [
 	'text',
 	'constants',
 	'format',
+	'pricing-core',
 	'pricing',
+	'usage-core',
 	'stores',
 	'primitives',
 	'styles',
@@ -47,6 +55,19 @@ const CHUNKS = [
 
 /** Host modules inlined into the bundle, in the order the chunks need them. */
 const INLINED = ['lib/shared.js', 'lib/schedule.js'];
+
+/** Module specifiers a client chunk may import; all are inlined into the bundle. */
+const BUNDLED_MODULES = new Set([
+	'./constants.js',
+	'./text.js',
+	'./format.js',
+	'./pricing-core.js',
+	'./pricing.js',
+	'./usage-core.js',
+	'./stores.js',
+	'../../lib/shared.js',
+	'../../lib/schedule.js',
+]);
 
 /** Chunks that carry no `export`; kept as a guard against editing generated files. */
 const SOURCE_MARK = '//#region';
@@ -89,6 +110,62 @@ function inlineModule(path, text) {
 }
 
 /**
+ * Extract and validate the module specifier of one import statement.
+ * @param path - repository-relative path of the chunk.
+ * @param statement - the complete import statement.
+ * @returns the specifier.
+ */
+function importSpecifierOf(path, statement) {
+	const match = /from\s+'([^']+)'\s*;?\s*$/.exec(statement.trim());
+	if (match === null) throw new Error(`build-client: ${path} has an unsupported import: ${statement.trim()}`);
+	if (!BUNDLED_MODULES.has(match[1])) {
+		throw new Error(`build-client: ${path} imports ${match[1]} which is not bundled into client.js`);
+	}
+	return match[1];
+}
+
+/**
+ * Turn one client chunk into inlinable text. Chunks written as ES modules may
+ * carry single- or multi-line `import ... from '...';` statements and one-line
+ * `export { ... };` lists; those are stripped after validation. Remaining
+ * `export` keywords on declarations are stripped too. Plain chunks pass through.
+ * @param path - repository-relative path of the chunk.
+ * @param text - its source.
+ * @returns the inlinable text.
+ */
+function bundleChunk(path, text) {
+	const kept = [];
+	const lines = text.split('\n');
+	for (let index = 0; index < lines.length; index += 1) {
+		const line = lines[index];
+		const trimmed = line.trim();
+		if (/^import\s/.test(trimmed)) {
+			let statement = line;
+			while (!/from\s+'[^']+'\s*;?\s*$/.test(statement.trim()) && index + 1 < lines.length) {
+				index += 1;
+				statement += '\n' + lines[index];
+			}
+			importSpecifierOf(path, statement);
+			continue;
+		}
+		if (/^export\s*\{/.test(trimmed)) {
+			let closed = /\}\s*;?\s*$/.test(trimmed);
+			while (!closed && index + 1 < lines.length) {
+				index += 1;
+				closed = /\}\s*;?\s*$/.test(lines[index].trim());
+			}
+			if (!closed) throw new Error(`build-client: ${path} has an unterminated export list`);
+			continue;
+		}
+		kept.push(line.replace(/^(\s*)export\s+/, '$1'));
+	}
+	const body = kept.join('\n').trimEnd();
+	if (/^\s*export\b/m.test(body)) throw new Error(`build-client: ${path} still contains "export" after bundling`);
+	if (/^\s*import\b/m.test(body)) throw new Error(`build-client: ${path} still contains "import" after bundling`);
+	return `${body}\n`;
+}
+
+/**
  * Assemble the bundle text.
  * @returns the generated `client.js` contents.
  */
@@ -102,21 +179,46 @@ async function buildBundle() {
 		}
 		const chunk = await readSource(`client/src/${name}.js`);
 		if (!chunk.includes(SOURCE_MARK)) throw new Error(`build-client: client/src/${name}.js lost its region marker`);
-		parts.push(chunk);
+		parts.push(bundleChunk(`client/src/${name}.js`, chunk));
 	}
 	parts.push(await readSource('client/src/_footer.js'));
 	return parts.join('');
 }
 
 /**
- * Evaluate the text chunk to read its dictionary — the chunk is a plain object
- * literal, so this needs no bundler.
+ * Read the dictionary by importing the real `text.js` module, so the bundle
+ * and the tests share one source of strings.
  * @returns the `TEXT` dictionary.
  */
 async function readDictionary() {
-	const source = await readSource('client/src/text.js');
-	const factory = new Function(`${source}\nreturn TEXT;`);
-	return factory();
+	const module = await import(pathToFileURL(join(ROOT, 'client/src/text.js')).href);
+	if (module.TEXT === null || typeof module.TEXT !== 'object') {
+		throw new Error('build-client: client/src/text.js must export TEXT');
+	}
+	return module.TEXT;
+}
+
+/**
+ * Both languages must carry the same keys and string values; a missing
+ * translation would silently fall back to Chinese on an English host.
+ * @param dictionary - the `TEXT` object.
+ */
+function assertDictionary(dictionary) {
+	const languages = ['zh', 'en'];
+	const keySets = {};
+	for (const language of languages) {
+		const words = dictionary[language];
+		if (words === null || typeof words !== 'object') throw new Error(`build-client: TEXT.${language} is missing`);
+		for (const [key, value] of Object.entries(words)) {
+			if (typeof value !== 'string') throw new Error(`build-client: TEXT.${language}[${JSON.stringify(key)}] must be a string`);
+		}
+		keySets[language] = Object.keys(words).sort();
+	}
+	const missingInEn = keySets.zh.filter(key => !Object.prototype.hasOwnProperty.call(dictionary.en, key));
+	const missingInZh = keySets.en.filter(key => !Object.prototype.hasOwnProperty.call(dictionary.zh, key));
+	if (missingInEn.length > 0 || missingInZh.length > 0) {
+		throw new Error(`build-client: locale keys differ — missing in en: [${missingInEn.join(', ')}]; missing in zh: [${missingInZh.join(', ')}]`);
+	}
 }
 
 /**
@@ -140,6 +242,7 @@ function localeFile(dictionary, language) {
 const check = process.argv.includes('--check');
 const bundle = await buildBundle();
 const dictionary = await readDictionary();
+assertDictionary(dictionary);
 const outputs = new Map([
 	['client.js', bundle],
 	['locale/zh.json', localeFile(dictionary, 'zh')],

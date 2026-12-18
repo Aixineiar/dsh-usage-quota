@@ -11,9 +11,9 @@
 					try {
 						locale.register(NS, { zh: TEXT.zh, en: TEXT.en });
 						var bound = typeof locale.bind === 'function' ? locale.bind(NS) : null;
-						if (typeof bound === 'function') hostTranslate = bound;
+						setHostTranslate(typeof bound === 'function' ? bound : null);
 					} catch (error) {
-						hostTranslate = null;
+						setHostTranslate(null);
 					}
 				}
 				bootstrapPrices();

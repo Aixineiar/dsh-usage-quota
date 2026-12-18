@@ -1,4 +1,31 @@
 		//#region stores
+		import {
+			PRICES_STORAGE_KEY,
+			SCOPE_STORAGE_KEY,
+			SCOPE_VALUES,
+			HEAT_STORAGE_KEY,
+			WEEK_MONTH_VALUES,
+			SPAN_STORAGE_KEY,
+			ARCHIVE_STORAGE_KEY,
+			ARCHIVE_VALUES,
+			MODEL_ORDER_STORAGE_KEY,
+			ORDER_VALUES,
+			SESSION_ORDER_STORAGE_KEY,
+			PAGE_SIZE_STORAGE_KEY,
+			PAGE_SIZES,
+			DEFAULT_PAGE_SIZE,
+			PRICES_MODEL_STORAGE_KEY,
+		} from './constants.js';
+		import { setActiveCurrency } from './format.js';
+		import {
+			PRICES_VERSION,
+			PRICES_UNIT,
+			DEFAULT_CURRENCY,
+			PRICES_PATH,
+			SNAPSHOT_PATH,
+			MODELS_PATH,
+		} from '../../lib/shared.js';
+
 		/**
 		 * The host's snapshot store: one value, one subscriber list, and exactly the
 		 * shape `useSyncExternalStore` asks for. A build without the module falls
@@ -69,7 +96,6 @@
 			provider: null,
 			model: null,
 			total: 0,
-			requests: 0,
 			buckets: null,
 			bands: null,
 			bandCount: 0,
@@ -98,7 +124,6 @@
 				&& current.provider === next.provider
 				&& current.model === next.model
 				&& current.total === next.total
-				&& current.requests === next.requests
 				&& current.title === next.title
 				&& current.bandCount === next.bandCount) {
 				return;
@@ -114,7 +139,7 @@
 		 * empty document, and saving it would overwrite the real file with numbers
 		 * the user never saw.
 		 */
-		var pricesStore = createSnapshotStore({ doc: null, status: 'idle', error: null, file: null, loaded: false });
+		var pricesStore = createSnapshotStore({ doc: null, status: 'idle', error: null, errorCode: null, file: null, loaded: false });
 
 		/** @param listener - change callback. @returns an unsubscribe function. */
 		function pricesSubscribe(listener) {
@@ -179,9 +204,9 @@
 		 * One JSON round trip with the shared accept header, a bounded wait and a
 		 * tolerant body read.
 		 *
-		 * The deadline is what keeps the page out of a permanent loading state: a
-		 * host that never answers (a stalled build, a dropped socket) used to leave
-		 * `loading` true forever, which also disabled the refresh button.
+		 * The deadline bounds the wait so a host that never answers (a stalled
+		 * build, a dropped socket) cannot leave the page in a permanent loading
+		 * state that also disables the refresh button.
 		 * @param path - request path.
 		 * @param init - optional fetch init.
 		 * @returns `{ok, data}`; `data` is `null` when the body was not JSON.
@@ -224,54 +249,101 @@
 
 		/**
 		 * Fetch the host's price document.
+		 * Only HTTP 2xx + `{ok:true, doc}` marks the store `loaded`. A corrupt or
+		 * unreadable file (HTTP 422 `{ok:false,error:'prices-unreadable'}`) leaves
+		 * `loaded:false`, exposes a localized error and never replaces the document
+		 * with a fabricated empty table, so saving stays disabled until a read
+		 * succeeds.
 		 * @returns whether the read produced a document.
 		 */
 		async function loadPrices() {
-			pricesPatch({ status: 'loading', error: null });
+			pricesPatch({ status: 'loading', error: null, errorCode: null });
 			try {
 				var result = await requestJson(PRICES_PATH);
 				var payload = result.data;
-				if (payload !== null && typeof payload === 'object' && payload.ok === true && payload.doc !== null && typeof payload.doc === 'object') {
-					pricesPatch({ doc: payload.doc, status: 'ready', error: null, loaded: true, file: typeof payload.file === 'string' ? payload.file : null });
+				if (result.ok === true && payload !== null && typeof payload === 'object' && payload.ok === true
+					&& payload.doc !== null && typeof payload.doc === 'object') {
+					pricesPatch({
+						doc: payload.doc,
+						status: 'ready',
+						error: null,
+						errorCode: null,
+						loaded: true,
+						file: typeof payload.file === 'string' ? payload.file : pricesRecord().file,
+					});
 					cachePrices(payload.doc);
 					return true;
 				}
-				pricesPatch({ status: 'error', error: 'error.prices' });
+				var code = payload !== null && typeof payload === 'object' && typeof payload.error === 'string' ? payload.error : null;
+				pricesPatch({
+					status: 'error',
+					error: code === 'prices-unreadable' ? 'error.pricesUnreadable' : 'error.prices',
+					errorCode: code,
+					loaded: false,
+				});
 				return false;
 			} catch (error) {
-				pricesPatch({ status: 'error', error: 'error.prices' });
+				pricesPatch({ status: 'error', error: 'error.prices', errorCode: null, loaded: false });
 				return false;
 			}
 		}
 
+		/** In-flight save: concurrent callers share one PUT and one result. */
+		var savePricesInFlight = null;
+
 		/**
-		 * Persist one draft price document.
+		 * Persist one draft price document. Only one PUT may be in flight: a
+		 * second call (double click, two handlers) joins the running save instead
+		 * of sending another body. The in-flight slot clears when the request
+		 * settles, so a failed save can be retried and a later edit can save again.
 		 * @param payload - host-shaped price document.
 		 * @returns `{ok:true}` or `{ok:false, error, detail}`.
 		 */
-		async function savePrices(payload) {
-			pricesPatch({ status: 'saving', error: null });
-			try {
-				var result = await requestJson(PRICES_PATH, {
-					method: 'PUT',
-					headers: {
-						'content-type': 'application/json',
-						'x-usage-quota-action': 'save',
-					},
-					body: JSON.stringify(payload),
-				});
-				var data = result.data;
-				if (result.ok && data !== null && typeof data === 'object' && data.ok === true) {
-					pricesPatch({ doc: data.doc, status: 'ready', error: null, loaded: true });
-					cachePrices(data.doc);
-					return { ok: true };
+		function savePrices(payload) {
+			if (savePricesInFlight !== null) return savePricesInFlight;
+			var run = (async function () {
+				pricesPatch({ status: 'saving', error: null, errorCode: null });
+				try {
+					var result = await requestJson(PRICES_PATH, {
+						method: 'PUT',
+						headers: {
+							'content-type': 'application/json',
+							'x-usage-quota-action': 'save',
+						},
+						body: JSON.stringify(payload),
+					});
+					var data = result.data;
+					if (result.ok === true && data !== null && typeof data === 'object' && data.ok === true) {
+						if (data.doc !== null && typeof data.doc === 'object') {
+							pricesPatch({ doc: data.doc, status: 'ready', error: null, errorCode: null, loaded: true });
+							cachePrices(data.doc);
+						} else {
+							await loadPrices();
+						}
+						return { ok: true };
+					}
+					var code = data !== null && typeof data === 'object' && typeof data.error === 'string' ? data.error : null;
+					var unreadable = code === 'prices-unreadable';
+					pricesPatch({
+						status: 'error',
+						error: unreadable ? 'error.pricesUnreadable' : 'error.save',
+						errorCode: code,
+						loaded: unreadable ? false : pricesRecord().loaded === true,
+					});
+					return {
+						ok: false,
+						error: code === null || code === '' ? 'error.save' : code,
+						detail: data !== null && typeof data === 'object' && data.detail !== undefined ? data.detail : null,
+					};
+				} catch (error) {
+					pricesPatch({ status: 'error', error: 'error.save', errorCode: null });
+					return { ok: false, error: 'error.save', detail: null };
+				} finally {
+					savePricesInFlight = null;
 				}
-				pricesPatch({ status: 'error', error: 'error.save' });
-				return { ok: false, error: data !== null && typeof data === 'object' && typeof data.error === 'string' ? data.error : 'error.save', detail: data !== null && typeof data === 'object' ? data.detail : null };
-			} catch (error) {
-				pricesPatch({ status: 'error', error: 'error.save' });
-				return { ok: false, error: 'error.save', detail: null };
-			}
+			})();
+			savePricesInFlight = run;
+			return run;
 		}
 
 		/** Snapshot store shared by both pages. */
@@ -632,5 +704,39 @@
 		function useModelCatalog() {
 			React.useSyncExternalStore(catalogSubscribe, catalogSnapshot);
 		}
-		//#endregion
 
+		export {
+			createSnapshotStore,
+			patchRecord,
+			trackerSubscribe,
+			trackerSnapshot,
+			trackerSet,
+			pricesSubscribe,
+			pricesSnapshot,
+			pricesRecord,
+			pricesPatch,
+			emptyDoc,
+			bootstrapPrices,
+			requestJson,
+			cachePrices,
+			loadPrices,
+			savePrices,
+			snapsSubscribe,
+			snapsSnapshot,
+			snapsRecord,
+			snapsPatch,
+			loadSnapshot,
+			settingsSubscribe,
+			settingsSnapshot,
+			setScope,
+			bootstrapScope,
+			catalogSubscribe,
+			catalogSnapshot,
+			catalogRecord,
+			loadModels,
+			modelLabels,
+			modelLabelOf,
+			modelHintOf,
+			useModelCatalog,
+		};
+		//#endregion

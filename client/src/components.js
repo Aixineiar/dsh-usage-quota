@@ -73,22 +73,6 @@
 		}
 
 		/**
-		 * The token classes of one record as a plain-text line. Text is preferred
-		 * over a stacked bar here: the exact numbers are what the page is read for,
-		 * and a bar at this size only hides them.
-		 * @param record - one token total record.
-		 * @returns the display text.
-		 */
-		function bucketText(record) {
-			var source = record === null || record === undefined ? {} : record;
-			return [
-				t('kpi.uncached') + ' ' + fmtTokens(source.uncachedInput || 0),
-				t('kpi.output') + ' ' + fmtTokens(source.output || 0),
-				t('th.rate.cacheRead') + ' ' + fmtTokens(source.cacheRead || 0),
-			].join(' · ');
-		}
-
-		/**
 		 * The input side of one record: everything that was sent, cached or not.
 		 * @param record - `{uncachedInput, cacheRead}`.
 		 * @returns the token count.
@@ -262,4 +246,3 @@
 				h('span', { className: 'uq-note' }, props.caption));
 		}
 		//#endregion
-

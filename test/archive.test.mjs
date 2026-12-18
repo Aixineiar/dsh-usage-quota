@@ -3,7 +3,9 @@
  * single-document format it replaced.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -160,4 +162,84 @@ test('the legacy single-document file is imported once and retired', async () =>
 	// The legacy file is renamed, so a second read cannot resurrect a deleted record.
 	await assert.rejects(readFile(legacy, 'utf8'));
 	assert.ok((await readFile(join(home, 'storages', 'usage-quota-archive.json.migrated'), 'utf8')).includes('legacy session'));
+});
+
+test('after compaction a single update appends one line instead of rewriting the whole log', async () => {
+	const home = await sandbox();
+	const path = join(home, 'storages', 'usage-quota-archive.jsonl');
+	const store = createArchiveStore(ctx);
+	await store.load();
+	store.upsert(Array.from({ length: 140 }, (_, index) => session(`m${index}`, 10 + index, {
+		updatedAt: 1_700_000_000_000 + index,
+	})));
+	await store.flush();
+	const before = await readFile(path, 'utf8');
+	assert.equal(before.trim().split('\n').length, 140);
+
+	const reloadedStore = createArchiveStore(ctx);
+	await reloadedStore.load();
+	reloadedStore.upsert([session('m0', 999, { updatedAt: 1_800_000_000_000 })]);
+	await reloadedStore.flush();
+	const after = await readFile(path, 'utf8');
+	assert.equal(after.trim().split('\n').length, 141, 'one changed record adds one line; it does not rewrite 140 lines');
+	assert.ok(after.startsWith(before), 'an append leaves the compacted prefix intact');
+	const reloaded = createArchiveStore(ctx);
+	await reloaded.load();
+	assert.equal(Object.keys(reloaded.records()).length, 140);
+	assert.equal(reloaded.records().m0.total, 999);
+});
+
+test('an archive read EIO never becomes an empty archive that a later flush rewrites', async () => {
+	const home = await sandbox();
+	const path = join(home, 'storages', 'usage-quota-archive.jsonl');
+	const seed = createArchiveStore(ctx);
+	await seed.load();
+	seed.upsert(Array.from({ length: 50 }, (_, index) => session(`old${index}`, index + 10, {
+		updatedAt: 1_700_000_000_000 + index,
+	})));
+	await seed.flush();
+	const before = await readFile(path, 'utf8');
+
+	const store = createArchiveStore(ctx);
+	const originalReadFile = fs.readFile;
+	let injected = 0;
+	fs.readFile = async (file, ...rest) => {
+		if (String(file) === path && injected === 0) {
+			injected += 1;
+			const error = new Error('injected EIO');
+			error.code = 'EIO';
+			throw error;
+		}
+		return originalReadFile.call(fs, file, ...rest);
+	};
+	syncBuiltinESMExports();
+	let failed = null;
+	try {
+		await store.load();
+	} catch (error) {
+		failed = error;
+	} finally {
+		fs.readFile = originalReadFile;
+		syncBuiltinESMExports();
+	}
+	assert.equal(injected, 1);
+	assert.ok(failed !== null, 'a non-ENOENT read failure must not resolve as a legal empty archive');
+
+	const fresh = Array.from({ length: 200 }, (_, index) => session(`new${index}`, index + 1000, {
+		updatedAt: 1_800_000_000_000 + index,
+	}));
+	assert.equal(store.upsert(fresh), 'not-ready', 'records cannot be folded into an archive that was never read');
+	assert.equal(await store.flush(), false, 'flush refuses to rewrite the file without a successful load');
+	assert.equal(await readFile(path, 'utf8'), before, 'the disk archive is untouched after the failed read');
+
+	await store.load();
+	assert.equal(Object.keys(store.records()).length, 50, 'the retry reads the old records successfully');
+	assert.equal(store.upsert(fresh), 'changed');
+	await store.flush();
+	const reloaded = createArchiveStore(ctx);
+	await reloaded.load();
+	const records = reloaded.records();
+	assert.equal(Object.keys(records).length, 250);
+	assert.equal(records.old0.total, 10, 'the old records survived the recovered read and rewrite');
+	assert.equal(records.new199.total, 1199);
 });

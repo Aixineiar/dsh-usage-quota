@@ -1,91 +1,6 @@
 		//#region usage page
-		/**
-		 * Aggregate per-model bands and per-session cost out of the snapshot. This
-		 * is the page's only money path: the sidebar total, the model table, the
-		 * session table and the provider card all read what it computed.
-		 * @param snapshot - corpus snapshot.
-		 * @param doc - price document.
-		 * @returns derived view data.
-		 */
-		function deriveUsage(snapshot, doc) {
-			var models = Array.isArray(snapshot.models) ? snapshot.models : [];
-			var sessions = Array.isArray(snapshot.sessions) ? snapshot.sessions : [];
-			var priceModels = doc !== null && doc !== undefined && doc.models !== null && doc.models !== undefined ? doc.models : {};
-			var bands = {};
-			var results = [];
-			var colors = {};
-			var bandsOmitted = false;
-			sessions.forEach(function (session) {
-				if (session.bandsOmitted === true) bandsOmitted = true;
-				session.models.forEach(function (model) {
-					if (model.bands !== null && model.bands !== undefined) {
-						mergeBands(bands[model.key] === undefined ? (bands[model.key] = {}) : bands[model.key], model.bands);
-					}
-				});
-			});
-			var money = 0;
-			var priced = 0;
-			var partialMoney = false;
-			models.forEach(function (model) {
-				var rules = priceModels[model.key] || null;
-				var modelBands = bands[model.key] || {};
-				var modelCost = moneyOf(rules, model, modelBands);
-				if (modelCost !== null) {
-					priced += 1;
-					money += modelCost.value;
-					if (!modelCost.exact) partialMoney = true;
-				}
-				results.push({
-					model: model,
-					rules: rules,
-					bands: modelBands,
-					money: modelCost === null ? null : modelCost.value,
-					// Whether this one model's figure came from hour bands or from the
-					// headline rate: the sidebar's warning is per model, not per corpus.
-					exact: modelCost === null || modelCost.exact,
-					// One colour per model, resolved here so the composition bar, the
-					// daily chart and every share track paint the same model the same
-					// way. The palette is assigned by position in `snapshot.models`,
-					// which is the order all three surfaces already read.
-					color: SERIES[results.length % SERIES.length],
-				});
-			});
-			results.forEach(function (row) {
-				colors[row.model.key] = row.color;
-			});
-			var sessionRows = sessions.map(function (session) {
-				var sessionMoney = null;
-				var complete = true;
-				var cost = 0;
-				session.models.forEach(function (model) {
-					var modelCost = moneyOf(priceModels[model.key] || null, model);
-					if (modelCost === null) {
-						complete = false;
-						return;
-					}
-					cost += modelCost.value;
-				});
-				if (complete) sessionMoney = cost;
-				return { session: session, money: sessionMoney };
-			});
-			var bucketTotals = {
-				uncachedInput: snapshot.totals?.uncachedInput || 0,
-				output: snapshot.totals?.output || 0,
-				cacheRead: snapshot.totals?.cacheRead || 0,
-			};
-			return {
-				models: results,
-				sessions: sessionRows,
-				money: money,
-				priced: priced,
-				partialMoney: partialMoney || bandsOmitted,
-				buckets: bucketTotals,
-				bands: bands,
-				// Model key → series colour, for the session rows: a session draws its
-				// own models inside one track, so it must ask what each key is painted.
-				colors: colors,
-			};
-		}
+		// `deriveUsage` and `estimateModel` live in usage-core.js: one pure money
+		// path shared with the sidebar and imported directly by tests.
 
 		/**
 		 * The denominator of every cache-hit rate on the page: cache read against
@@ -458,7 +373,7 @@
 					? h('div', { className: 'uq-subList' },
 						models.map(function (model) {
 							var rules = props.priceModels[model.key] || null;
-							var modelMoney = moneyOf(rules, model, model.bands || {});
+							var modelMoney = moneyOf(rules, model);
 							var modelShare = shareOf(model.total || 0, total);
 							var modelBreak = bucketText(model);
 							var modelLabel = modelLabelOf(model.provider, model.model);
@@ -616,7 +531,9 @@
 		}
 
 		/**
-		 * Daily tokens per model over the last 30 days, one line per model.
+		 * Daily tokens per model over the selected chart span (7 or 30 days), one
+		 * line per model. The window constants come from `lib/shared.js`, the same
+		 * source the host uses for its history limits.
 		 *
 		 * The window is the HOST's calendar day, not the browser's: the host
 		 * buckets every token into its own local day, so a browser in another time
@@ -635,7 +552,7 @@
 			var spanState = React.useState(spanModeStored);
 			var span = spanState[0];
 			var setSpan = spanState[1];
-			var spanDays = span === 'week' ? 7 : 30;
+			var spanDays = span === 'week' ? CHART_WEEK_DAYS : CHART_DAYS;
 			var days = dayWindow(hostToday(props.timezone), spanDays);
 			var series = (Array.isArray(props.models) ? props.models : []).map(function (row, index) {
 				var byDay = row.model.days !== null && typeof row.model.days === 'object' ? row.model.days : {};
@@ -846,8 +763,8 @@
 		 * Paint one heat cell from its share of the peak.
 		 *
 		 * One hue with a ramp of mixes, not a categorical colour: intensity is the
-		 * value being encoded, and the neutral brand alias used to make the whole
-		 * grid read as "empty" on the dark theme.
+		 * value being encoded, and a neutral brand alias would make the whole grid
+		 * read as "empty" on the dark theme.
 		 * @param ratio - cell value ÷ peak, in `[0,1]`.
 		 * @returns a `background` value, or `undefined` for an empty cell.
 		 */
@@ -1133,7 +1050,7 @@
 			var snapshotValue = snapshot;
 			var derived = React.useMemo(function () {
 				if (snapshotValue === null) return null;
-				return deriveUsage(snapshotValue, doc);
+				return deriveUsage(snapshotValue, doc, SERIES);
 			}, [snapshotValue, doc]);
 			var header = h('header', { className: 'uq-head' },
 				h('div', { className: 'uq-headMain' },
@@ -1329,4 +1246,3 @@
 				h('div', { className: 'uq-wrap' }, header, body));
 		}
 		//#endregion
-

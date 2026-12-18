@@ -33,6 +33,7 @@
 				'kpi.total': '总用量',
 				'kpi.uncached': '未缓存输入',
 				'kpi.output': '输出',
+				'kpi.cacheWrite': '缓存写',
 				'kpi.cacheHit': '缓存命中率',
 				'kpi.cost': '估算金额',
 				'kpi.sessions': '会话 / 模型',
@@ -44,6 +45,7 @@
 				'label.requests': '请求数',
 				'label.share': '占比',
 				'label.model': '模型',
+				'label.provider': '提供商',
 				'label.session': '会话',
 				'label.updated': '更新于',
 				'age.now': '刚刚',
@@ -70,6 +72,7 @@
 				'label.draftClean': '已与保存一致',
 				'label.savedAt': '价格已保存',
 				'label.estimating': '估算中…',
+				'label.saving': '保存中…',
 				'label.scope': '侧栏显示',
 				'label.priceShape': '计价方式',
 				'label.max': '峰值',
@@ -89,11 +92,11 @@
 				'action.manualModel': '手动输入 provider / model',
 				'action.chooseModel': '选择模型',
 				'error.models': '模型清单读取失败',
-				'tip.total': '所有会话、所有模型的三类 token 之和（未缓存输入＋输出＋缓存读）',
+				'tip.total': '所有会话、所有模型的四类 token 之和（未缓存输入＋输出＋缓存读＋缓存写入）；缓存写只计入总用量，不参与金额计价',
 				'tip.uncached': '没有命中缓存的输入 token，按输入价计费',
 				'tip.output': '模型生成的输出 token（含推理 token）',
 				'tip.cacheHit': '缓存命中率＝缓存读 ÷（缓存读＋未缓存输入）',
-				'tip.cost': '按各模型的分时段价格估算的金额；没有填写价格的模型不计入',
+				'tip.cost': '按各模型的分时段价格估算的金额；只计算未缓存输入、输出与缓存读，缓存写不参与计价；没有填写价格的模型不计入',
 				'tip.sessions': '参与统计的会话数 / 出现过的模型数',
 				'tip.saveBlocked': '价格还没从宿主读成功，现在保存会用当前草稿覆盖价格文件',
 				'tip.removeModel': '从这个列表里删掉该模型；它已经有价格时会先问你一次',
@@ -110,6 +113,7 @@
 				'empty.selection': '从左侧选择一个模型开始填写价格。',
 				'error.snapshot': '用量快照读取失败',
 				'error.prices': '价格读取失败',
+				'error.pricesUnreadable': '价格文件无法读取，保存已停用，原文件不会被覆盖',
 				'error.save': '保存失败',
 				'error.overlap': '时段重叠',
 				'error.time': '时间格式应为 HH:MM',
@@ -121,14 +125,14 @@
 				'label.order': '排序',
 				'order.time': '按时间',
 				'order.tokens': '按 token',
-				'warn.omitted': '部分会话未携带分时明细，金额按首个时段价格估算。',
-				'warn.partial': '数据未取全（超时或读取失败），结果可能偏少',
+				'warn.omitted': '部分会话未携带分时明细或分时明细被截断，缺失部分按该模型首个已定价时段价格估算。',
+				'warn.partial': '数据未取全（读取失败、估算超时或首启回填未完成），结果可能偏少',
 				'warn.noSessionQuery': '宿主未提供 sessionQuery，无法聚合历史会话',
 				'archive.include': '含已删除',
 				'archive.exclude': '仅现存',
 				'label.archived': '已归档',
 				'label.deleted': '已删除',
-				'tip.archive': '含已删除：把归档或删除掉的会话也算进来（这部分用量由插件缓存在本机）；仅现存：只算日志里还能读到的会话。',
+				'tip.archive': '仍在本机会话日志里的会话两种模式都会计入；“含已删除”只是额外把本机归档中已不在日志里的会话折回统计。',
 				'th.period': '时段',
 				'th.start': '开始',
 				'th.end': '结束',
@@ -156,7 +160,7 @@
 				'pager.prev': '上一页',
 				'pager.next': '下一页',
 				'pager.of': '第 {page} / {pages} 页',
-				'tip.io': '输入＝未缓存输入＋缓存读；输出＝模型生成的 token',
+				'tip.io': '输入＝未缓存输入＋缓存读；输出＝模型生成的 token；总用量另含缓存写入（不计价）',
 				'tip.provider': '同一提供商下所有模型的合计；占比按全页 token 总量计算',
 				'day.sun': '日',
 				'day.mon': '一',
@@ -211,6 +215,7 @@
 				'kpi.total': 'Total tokens',
 				'kpi.uncached': 'Uncached input',
 				'kpi.output': 'Output',
+				'kpi.cacheWrite': 'Cache write',
 				'kpi.cacheHit': 'Cache hit rate',
 				'kpi.cost': 'Estimated cost',
 				'kpi.sessions': 'Sessions / models',
@@ -222,6 +227,7 @@
 				'label.requests': 'requests',
 				'label.share': 'Share',
 				'label.model': 'Model',
+				'label.provider': 'Provider',
 				'label.session': 'Session',
 				'label.updated': 'Updated',
 				'age.now': 'just now',
@@ -248,6 +254,7 @@
 				'label.draftClean': 'Matches saved prices',
 				'label.savedAt': 'Prices saved',
 				'label.estimating': 'Estimating…',
+				'label.saving': 'Saving…',
 				'label.scope': 'Sidebar shows',
 				'label.priceShape': 'Pricing shape',
 				'label.max': 'Peak',
@@ -267,11 +274,11 @@
 				'action.manualModel': 'Type provider / model',
 				'action.chooseModel': 'Pick a model',
 				'error.models': 'Could not read the model catalog',
-				'tip.total': 'Every session and model: uncached input + output + cache read',
+				'tip.total': 'Every session and model: all four token classes (uncached input + output + cache read + cache write). Cache writes count toward total tokens but are not priced.',
 				'tip.uncached': 'Input tokens that missed the cache; billed at the input rate',
 				'tip.output': 'Tokens the model generated, reasoning included',
 				'tip.cacheHit': 'Cache read \u00f7 (cache read + uncached input)',
-				'tip.cost': 'Estimated from each model\u2019s time-of-week prices; unpriced models are left out',
+				'tip.cost': 'Estimated from each model\u2019s time-of-week prices; only uncached input, output and cache read are priced (cache writes are not priced); unpriced models are left out',
 				'tip.sessions': 'Sessions included / distinct models seen',
 				'tip.saveBlocked': 'Prices have not been read from the host yet; saving now would overwrite the price file',
 				'tip.removeModel': 'Leaves this list; a model that already carries a price asks first',
@@ -288,6 +295,7 @@
 				'empty.selection': 'Pick a model on the left to start pricing it.',
 				'error.snapshot': 'Could not read the usage snapshot',
 				'error.prices': 'Could not read prices',
+				'error.pricesUnreadable': 'The price file could not be read; saving is disabled and the original file is left untouched',
 				'error.save': 'Save failed',
 				'error.overlap': 'Overlapping periods',
 				'error.time': 'Use HH:MM',
@@ -299,14 +307,14 @@
 				'label.order': 'Order',
 				'order.time': 'By time',
 				'order.tokens': 'By tokens',
-				'warn.omitted': 'Some sessions had no hour detail; their cost uses the first period\u2019s rate',
-				'warn.partial': 'Incomplete data (timeout or read error); totals may be low',
+				'warn.omitted': 'Some sessions have no hour detail, or their hour detail was truncated; the missing part is priced at the model\u2019s first priced period',
+				'warn.partial': 'Incomplete data (read failure, timeout or unfinished startup backfill); totals may be low',
 				'warn.noSessionQuery': 'The host exposes no sessionQuery, so history cannot be aggregated',
 				'archive.include': 'Include deleted',
 				'archive.exclude': 'Live only',
 				'label.archived': 'Archived',
 				'label.deleted': 'Deleted',
-				'tip.archive': 'Include deleted folds archived or removed sessions back in — the plugin keeps their totals in a local cache. Live only counts what the log still holds.',
+				'tip.archive': 'Sessions still in the host log are counted in both modes; Include deleted only adds archived sessions that are no longer in the log.',
 				'th.period': 'Period',
 				'th.start': 'Start',
 				'th.end': 'End',
@@ -334,7 +342,7 @@
 				'pager.prev': 'Prev',
 				'pager.next': 'Next',
 				'pager.of': 'Page {page} / {pages}',
-				'tip.io': 'Input = uncached input + cache read; output = tokens the model generated',
+				'tip.io': 'Input = uncached input + cache read; output = tokens the model generated; total tokens also include cache writes (not priced)',
 				'tip.provider': 'Sum over every model of this provider; share uses all tokens on the page',
 				'day.sun': 'Sun',
 				'day.mon': 'Mon',
@@ -380,6 +388,15 @@
 		var hostTranslate = null;
 
 		/**
+		 * Install (or clear) the host's translator. `apply` binds it once when the
+		 * locale service is available; tests may call it directly.
+		 * @param translate - host translator, or a non-function to clear it.
+		 */
+		function setHostTranslate(translate) {
+			hostTranslate = typeof translate === 'function' ? translate : null;
+		}
+
+		/**
 		 * Translate one key with `{name}` interpolation.
 		 * @param key - dictionary key.
 		 * @param params - interpolation values.
@@ -405,5 +422,6 @@
 				return params[name] === undefined ? match : String(params[name]);
 			});
 		}
-		//#endregion
 
+		export { TEXT, t, languageFamily, setHostTranslate };
+		//#endregion
