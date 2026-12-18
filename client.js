@@ -19,7 +19,7 @@
  * `node scripts/build-client.mjs`; `--check` reports a stale bundle.
  */
 window.__ModuleLoader__.load({
-	id: 'dsh-usage-quota',
+	id: '@aixineiar/dsh-usage-quota',
 	factory(require) {
 		var React = require('react');
 		var h = React.createElement;

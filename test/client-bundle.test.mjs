@@ -11,6 +11,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 
+const { name: packageName } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+
 /**
  * Run `client.js` the way the host's module loader does.
  * @returns the plugin definition passed to `window.__ModuleLoader__.load`.
@@ -88,7 +90,7 @@ function requireStub() {
 
 test('the bundle loads and exposes the plugin contract', async () => {
 	const definition = await loadDefinition();
-	assert.equal(definition.id, 'dsh-usage-quota');
+	assert.equal(definition.id, packageName);
 	assert.equal(typeof definition.factory, 'function');
 	const plugin = definition.factory(requireStub());
 	// The factory runs in its own VM realm, so its arrays do not share this
