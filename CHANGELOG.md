@@ -2,9 +2,11 @@
 
 本文件记录面向用户的变更；版本号遵循语义化版本，格式参考 Keep a Changelog。
 
-## [1.1.3] - 2026-12-18（GitHub Release 已发布；npm 1.1.3 未发布）
+## [1.1.3] - 2026-12-18（GitHub Release 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用）
 
-> 1.1.3 已通过正式 GitHub Release 发布（tag `v1.1.3`，资产为 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与同名 `.sha256`）；**npm 1.1.3 未发布**：本轮没有执行 `npm publish`，也没有对旧版执行 `npm deprecate`（均未获授权），npm 上当前没有 1.1.3。本节描述 1.1.3 相对 1.1.2 的修复。
+> 1.1.3 已通过正式 GitHub Release（tag `v1.1.3`，资产为 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与同名 `.sha256`）**和 npm**（`@aixineiar/dsh-usage-quota@1.1.3`，`dist-tags.latest`）发布；两个渠道的 tarball 逐字节一致（362,037 字节，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`）。npm 上的 `1.1.2` 已弃用：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。
+>
+> **不可变说明**：npm 上 1.1.3 tarball 内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`），其中仍保留当时“仅 GitHub Release 已发布、npm 尚未发布”的旧状态文字；npm 已发布字节无法更改。仓库当前文档（本文件、README）与更新后的 GitHub Release 说明反映 npm 1.1.3 已发布、1.1.2 已弃用的最终状态。
 
 ### 修复
 
@@ -21,18 +23,19 @@
 - README 与插件详情（`docs/DETAIL.md`）按当前界面与行为重写：不再描述不存在的整页三视图切换、模型/提供商逐项展开或「自定义」一键模板；补充价格文档字段、容量与性能上限、开发与测试说明；详情页的清空流程改为「先停用插件，再删除三个文件」。
 - 客户端纯计价与用量派生逻辑拆到可直接导入测试的 ES 模块（`pricing-core.js`、`usage-core.js` 等），构建脚本按模块内联后仍生成单文件 `client.js`（没有引入打包器或新的运行时依赖），并在构建和 `--check` 时校验中英文文案键集一致；新增客户端计价/交互/性能与宿主规模性能回归测试。
 - 新增固定版本开发依赖 `eslint@10.17.0` 与 `package-lock.json`；修复 `eslint.config.js`，使其适配拼接式客户端源码，并对组装后的 `client.js` 检查跨分片未定义名与未用声明；`npm test` 自动先执行 `build:check`；新增 `npm run check:release`、`prepublishOnly` 本地门禁与只读的 `.github/workflows/ci.yml`（Node 24，`npm ci` → lint → build:check → test → check:release）。
-- 版本与锁文件定为 `1.1.3`，并通过 GitHub Release `v1.1.3` 发布（npm 1.1.3 未发布）。
+- 版本与锁文件定为 `1.1.3`，并已通过 GitHub Release `v1.1.3` 与 npm `@aixineiar/dsh-usage-quota@1.1.3` 双渠道发布。
 
 ### 发布说明 / 未包含
 
-- **npm 未发布**：本轮按用户明确授权只执行了 GitHub 侧发布（push `main`、tag `v1.1.3`、GitHub Release `v1.1.3`、删除旧 GitHub Releases）；`npm publish` 与对 1.1.2 的 `npm deprecate` 未授权、未执行，`@aixineiar/dsh-usage-quota@1.1.3` 在 npm 上不存在，npm 的 `latest` 仍为不包含本轮修复的 1.1.2。若以后要通过 npm 分发，需要维护者另行明确授权。
-- 旧 GitHub Releases `v1.1.2`、`v1.1.1` 已按授权删除，GitHub 上现在只保留 `v1.1.3` Release；对应 tags `v1.1.2`、`v1.1.1` 保留，源码仍可检出。
+- **npm 1.1.3 已发布，npm 1.1.2 已弃用**：`npm publish` 1.1.3 使用与 GitHub Release v1.1.3 完全相同的已验 tarball（362,037 字节，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`，`--access public`），npm `dist-tags.latest` 指向 1.1.3；随后对 1.1.2 执行 `npm deprecate`，消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.3 没有 `deprecated` 字段。
+- **已发布字节不可变**：npm 上 1.1.3 tarball 内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`）；其中的旧发布状态文字不会随仓库后续 docs 提交改变，请以仓库当前文档与更新后的 GitHub Release 说明为准。
+- 旧 GitHub Releases `v1.1.2`、`v1.1.1` 已按授权删除，GitHub 上只保留 `v1.1.3` Release；对应 tags `v1.1.2`、`v1.1.1` 保留，源码仍可检出。发布后的文档 follow-up 只前进 `main`，不移动/强推 tag `v1.1.3`，不替换 GitHub Release 资产，也不改 npm 已发布字节。
 - 真实隔离 DSH profile 安装与真实浏览器端到端验证、最低宿主 `0.3.0-rc.1` 兼容回归属隔离环境补验项，不由本仓库的自动测试保证。
 - 用量/费用导出（CSV/JSON）、价格版本/生效日期为暂缓的新功能，不在本版本中。
 
 ## [1.1.2] - 2026-12-17
 
-- 仓库提交将客户端工厂注册 id 修为带 scope 的包名 `@aixineiar/dsh-usage-quota`；但当时 npm 与 GitHub 上发布的 1.1.2 制品仍是旧的无 scope 注册名，不包含 1.1.3 中的后续修复（GitHub Release `v1.1.2` 已按授权删除，tag `v1.1.2` 保留；npm 上的 1.1.2 保持不变）。
+- 仓库提交将客户端工厂注册 id 修为带 scope 的包名 `@aixineiar/dsh-usage-quota`；但当时 npm 与 GitHub 上发布的 1.1.2 制品仍是旧的无 scope 注册名，不包含 1.1.3 中的后续修复（GitHub Release `v1.1.2` 已按授权删除，tag `v1.1.2` 保留；npm 上的 1.1.2 已在 1.1.3 发布后弃用：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`）。
 
 ## [1.1.1] - 2026-12-17
 

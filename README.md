@@ -6,10 +6,12 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 ## 发布状态
 
-- **1.1.3 已通过 GitHub Release 发布**：正式版（非 draft / pre-release），tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 。资产为 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与 `aixineiar-dsh-usage-quota-1.1.3.tgz.sha256`；`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 1.1.3。**GitHub Release v1.1.3 已发布；npm 1.1.3 未发布（npm publish 未授权、未执行）。**
-- **npm 上还没有 1.1.3**：`@aixineiar/dsh-usage-quota@1.1.3` 在 npm registry 中不存在，不能通过 npm 安装；npm 的 `latest` 仍为 1.1.2。已发布的 1.1.2 是旧制品（使用旧的无 scope 客户端注册名），不包含 1.1.3 的修复；对 1.1.2 的 `npm deprecate` 也未执行。若以后要通过 npm 分发，需要维护者另行明确授权后执行 `npm publish`（会先跑 `prepublishOnly` 门禁）。
-- 本轮按用户明确授权的对外动作：提交并推送 `main`、创建并推送 annotated tag `v1.1.3`、创建 GitHub Release `v1.1.3`（tarball 与 `.sha256` 两个资产）、删除旧 GitHub Releases `v1.1.2` 与 `v1.1.1`。**GitHub 上现在只保留 `v1.1.3` Release**；旧 tags `v1.1.1`、`v1.1.2` 仍然保留（可检出对应源码），但旧的 Release 页面与下载资产不再提供。
-- 尚未完成 / 待另行安排：`npm publish` 与 `npm deprecate` 未授权、未执行；真实隔离 DSH profile 安装与真实浏览器端到端复验、最低宿主 `0.3.0-rc.1` 兼容回归仍属隔离环境补验项，不由本仓库的自动测试保证。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。
+- **1.1.3 已通过 GitHub Release 与 npm 双渠道发布**：正式 GitHub Release（非 draft / pre-release），tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 ；npm 包 `@aixineiar/dsh-usage-quota@1.1.3` 已发布，`dist-tags.latest` 指向 1.1.3（public）。`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 1.1.3。**GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）。**
+- **两个渠道的 1.1.3 制品逐字节一致**：文件名 `aixineiar-dsh-usage-quota-1.1.3.tgz`，大小 **362,037 字节**，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`（GitHub Release 另附同名 `.sha256` 附件；npm 上对应 `dist.integrity` 为 `sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==`，`dist.shasum` 为 `6e813304d4b41d0aed3b12735c97c8c45a770610`）。
+- **npm 1.1.2 已弃用**：`npm deprecate` 消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.2 是旧制品（客户端注册名仍是旧的无 scope 值），不包含 1.1.3 的修复；请升级到 1.1.3，不要再安装或使用 1.1.2。
+- **已发布字节不可变**：npm 上 1.1.3 的 tarball 与 GitHub Release 资产同字节；其内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`，反映当时 npm 尚未发布的状态），**npm 已发布字节无法更改**。仓库当前文档（本文件、[CHANGELOG.md](CHANGELOG.md)）、后续 docs 提交与更新后的 GitHub Release 说明才是最新状态。
+- 已按用户明确授权完成的对外动作：提交并推送 `main`；创建并推送 annotated tag `v1.1.3`；创建 GitHub Release `v1.1.3`（tarball 与 `.sha256`）；删除旧 GitHub Releases `v1.1.2`、`v1.1.1`（tags `v1.1.1`、`v1.1.2` 保留）；`npm publish` 1.1.3（public，latest）；`npm deprecate` 1.1.2；提交并推送发布后的文档 follow-up（`main` 前进；**tag `v1.1.3` 与 GitHub Release 资产保持不变**）。GitHub 上仍只保留 `v1.1.3` Release。
+- 仍属隔离环境补验项（不由本仓库自动测试保证）：真实隔离 DSH profile 安装与真实浏览器端到端复验、最低宿主 `0.3.0-rc.1` 兼容回归。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。
 
 ## 界面预览
 
@@ -53,7 +55,15 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 本仓库是一个 DSH 组合包（bundle），`package.json` 已声明 `dsh.bundle`，自带的 `cordis.patch.yml` 会插入 `usage-quota` 行。
 
-**从 GitHub Release v1.1.3 安装（当前推荐，npm 尚无 1.1.3）**：
+**从 npm 安装（1.1.3 已发布）**：在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）**，输入包名 `@aixineiar/dsh-usage-quota`（或带版本 `@aixineiar/dsh-usage-quota@1.1.3`），确认后安装。或使用 DSH CLI：
+
+```sh
+dsh plugin --profile <profile> add @aixineiar/dsh-usage-quota@1.1.3
+```
+
+npm 的 `latest` 现为 1.1.3。1.1.2 已被弃用（`npm deprecate` 消息：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`），不要再安装 1.1.2。npm 上 1.1.3 的 tarball 与 GitHub Release 资产逐字节一致，但 tarball 内嵌的 README/CHANGELOG 是发布前快照（见「发布状态」的不可变说明）。
+
+**从 GitHub Release v1.1.3 安装（可选，附 `.sha256` 校验）**：
 
 1. 打开 [GitHub Release v1.1.3](https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3)，下载 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与 `aixineiar-dsh-usage-quota-1.1.3.tgz.sha256`。
 2. 校验并解压（得到 `package/` 目录）：
@@ -80,9 +90,7 @@ dsh plugin --profile <profile> add <本仓库路径>
 
 安装与运行插件不需要 `npm install`；`npm ci` 只用于本地开发与门禁（安装 ESLint 及其锁定的开发依赖）。
 
-> **npm 1.1.3 尚未发布**：本轮没有执行 `npm publish`（未获授权），`@aixineiar/dsh-usage-quota@1.1.3` 在 npm 上不存在，请不要尝试通过 npm 安装 1.1.3，请使用上面的 GitHub Release 资产或源码。npm 上的 1.1.2 是旧制品，不包含本轮修复。若维护者以后另行发布 npm 1.1.3，再按 npm 页面上的安装说明使用。
->
-> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。
+> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。npm 上的 1.1.2 已弃用，请使用 1.1.3 或更新版本；当前 `latest` 为 1.1.3。
 
 启用后，侧栏页脚会出现 **用量额度** 入口；点击可打开用量页，页头右侧的 **价格设置** 可进入价格页。
 
@@ -194,8 +202,8 @@ npm pack --dry-run --ignore-scripts   # 手工查看会进入 tarball 的文件
 
 - **生成物不要手改**：`client.js` 与 `locale/*.json` 由 `node scripts/build-client.mjs` 根据 `client/src/*.js`、内联的 `lib/shared.js` / `lib/schedule.js` 与 `client/src/text.js` 生成；改了这些源码后先 `npm run build`，再跑 `npm run build:check` 或 `npm test`。`test` 脚本串联了 `build:check`，所以 `npm test` 不可能在生成物过期时通过。
 - **ESLint 配置**：`eslint.config.js` 对宿主、脚本、配置、测试启用 `no-undef` / `no-unreachable`（错误）与 `no-unused-vars` / `no-useless-escape`（警告）。`client/src/*.js` 不是一组自包含文件：有些是测试可以直接导入的 ES 模块，有些是拼接进同一个 factory 作用域的源码片段；构建脚本会剥掉 `import` / `export` 并拼成 `client.js`，源码还会引用共享作用域里的 `React`、`P`、`require` 或兄弟片段函数。因此配置只排除 `_prelude.js` / `_footer.js` 这两个无法单独解析的包装片段（`apply.js` 用 `globalReturn` 解析其顶层 `return`）；`client/src/*.js` 逐文件只检查语法、不可达代码与无用转义，跨文件的 `no-undef` / `no-unused-vars` 统一在**组装后的 `client.js`**（真实作用域）上执行。当前生成物里只有若干 `no-unused-vars` 警告（内联共享模块中浏览器半未用到的辅助函数，以及仅供测试/导入方使用的计价辅助），`no-undef` / `no-unreachable` 为 0 错误，`npm run lint` 退出码为 0。
-- **发布门禁**：`npm run check:release`（`scripts/check-release-readiness.mjs`）完全本地、只读、不联网：静态核对版本/lockfile、`exports` / `dsh` / `files` / `engines` / `devDependencies`、`LICENSE` 与 `.gitignore`、脚本门禁、CI 工作流、`client.js` 注册 id 与包名一致、locale 元数据、README 的 GitHub Release 安装示例与 npm 未发布声明、相对链接、`CHANGELOG`；随后用 `npm pack --dry-run --json --ignore-scripts --offline` 核对包内容仅为运行时载荷（不含 `.code-review`、`test/`、`scripts/`、`client/src/`、`.github/`、`node_modules/` 等），并对包内文本扫描凭据模式与本机用户路径。`--json` 输出机器可读结果，`--no-pack` 只跑静态项。
-- **发布前钩子**：`npm publish` 会先执行 `prepublishOnly`（`npm run check:release && npm run lint && npm test`），任何一项失败都会阻止发布；CI 同样执行这些门禁。仓库里没有自动 `push`、打 tag、发布或创建 Release 的脚本；对外动作只在获得明确授权后手工执行（本轮 GitHub Release v1.1.3 与旧 Release 清理已按授权完成；npm 发布未授权、未执行）。
+- **发布门禁**：`npm run check:release`（`scripts/check-release-readiness.mjs`）完全本地、只读、不联网：静态核对版本/lockfile、`exports` / `dsh` / `files` / `engines` / `devDependencies`、`LICENSE` 与 `.gitignore`、脚本门禁、CI 工作流、`client.js` 注册 id 与包名一致、locale 元数据、README 的 GitHub Release / npm 1.1.3 发布状态与 npm 1.1.2 弃用声明、相对链接、`CHANGELOG`；随后用 `npm pack --dry-run --json --ignore-scripts --offline` 核对包内容仅为运行时载荷（不含 `.code-review`、`test/`、`scripts/`、`client/src/`、`.github/`、`node_modules/` 等），并对包内文本扫描凭据模式与本机用户路径。`--json` 输出机器可读结果，`--no-pack` 只跑静态项。
+- **发布前钩子**：`npm publish` 会先执行 `prepublishOnly`（`npm run check:release && npm run lint && npm test`），任何一项失败都会阻止发布；CI 同样执行这些门禁。仓库里没有自动 `push`、打 tag、发布或创建 Release 的脚本；对外动作只在获得明确授权后手工执行（本轮 GitHub Release v1.1.3、npm 1.1.3、npm 1.1.2 弃用与旧 Release 清理均已按授权完成；`tag v1.1.3` 与 GitHub Release 资产未因后续文档提交而移动或替换）。
 - **测试组织**：`test/*.test.mjs` 使用 Node 内置测试运行器（`node --test` 自动发现），覆盖宿主聚合/归档/恢复/价格/路由/HTTP、客户端计价与交互行为、真实生成物 smoke 以及本发布门禁（`test/release-readiness.test.mjs`）。测试只读取仓库文件、使用系统临时目录与合成数据，不读取 `.env*`、凭据或用户真实 profile，也不联网。
 
 ## 许可

@@ -1,7 +1,8 @@
 /**
- * Local release-readiness gate for the `1.1.3` GitHub Release tarball. The
- * npm registry is a separate channel: 1.1.3 is published on GitHub only and
- * the README/CHANGELOG checks keep it truthful that npm 1.1.3 is not published.
+ * Local release-readiness gate for the `1.1.3` tarball. 1.1.3 is published on
+ * both GitHub Release and npm, and npm 1.1.2 is deprecated; the README /
+ * CHANGELOG checks keep that status truthful and record that the npm tarball's
+ * embedded docs are an immutable pre-publish snapshot.
  *
  * Everything here is read-only and local: it reads repository files plus the
  * JSON printed by `npm pack --dry-run --json --ignore-scripts --offline`, and
@@ -29,7 +30,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** The one package name every registration and document must use. */
 export const PACKAGE_NAME = '@aixineiar/dsh-usage-quota';
 
-/** The version released on GitHub. Publishing to npm is a separate, unauthorised step. */
+/** The version released on GitHub and published to npm. */
 export const RELEASE_VERSION = '1.1.3';
 
 /** Exact ESLint version pinned in devDependencies and the lockfile. */
@@ -45,8 +46,16 @@ export const RELEASE_TAG_URL = `https://github.com/Aixineiar/dsh-usage-quota/rel
 /** The tarball asset attached to the GitHub Release (npm pack naming). */
 export const RELEASE_ASSET = `aixineiar-dsh-usage-quota-${RELEASE_VERSION}.tgz`;
 
-/** The release-status sentence the README must carry: GitHub published, npm not published. */
-export const RELEASE_NOTICE = 'GitHub Release v1.1.3 已发布；npm 1.1.3 未发布（npm publish 未授权、未执行）';
+/** The tarball size and SHA-256 shared by the GitHub Release asset and the npm publication. */
+export const EXPECTED_TGZ_BYTES = 362037;
+export const EXPECTED_TGZ_SHA256 = '35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec';
+export const NPM_INTEGRITY = 'sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==';
+
+/** The npm deprecate message placed on 1.1.2 when 1.1.3 was published. */
+export const DEPRECATION_MESSAGE = '旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3';
+
+/** The release-status sentence the README must carry: both channels published, npm 1.1.2 deprecated. */
+export const RELEASE_NOTICE = 'GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）';
 
 /** Manifest `exports` map that the DSH loader contract relies on. */
 export const EXPECTED_EXPORTS = Object.freeze({
@@ -495,32 +504,41 @@ export async function runReleaseChecks(options = {}) {
 		&& readme.includes(RELEASE_ASSET)
 		&& !readme.includes(`${PACKAGE_NAME}@1.1.2`)
 		&& readme.includes(RELEASE_NOTICE)
+		&& readme.includes(DEPRECATION_MESSAGE)
+		&& readme.includes(EXPECTED_TGZ_SHA256)
+		&& readme.includes(NPM_INTEGRITY)
+		&& readme.includes('362,037 字节')
+		&& readme.includes('npm deprecate')
+		&& readme.includes('已发布字节不可变')
 		&& !readme.includes('本地发布候选')
 		&& !readme.includes('尚未发布到 npm 或 GitHub')
-		&& !readme.includes(`npm ${RELEASE_VERSION} 已发布`)
-		&& !readme.includes(`npm 上已有 ${RELEASE_VERSION}`)
+		&& !readme.includes('**npm 上还没有 1.1.3**')
+		&& !readme.includes('**npm 1.1.3 尚未发布**')
+		&& !readme.includes(`npm ${RELEASE_VERSION} 未发布`)
 		&& readme.includes('npm run check:release');
 	add(
 		'readme-release-status',
 		readmeOk,
 		readmeOk
-			? `GitHub Release ${RELEASE_TAG} (${RELEASE_ASSET}) shown; ${versionedSpec} marked not published on npm`
-			: `README must show ${RELEASE_TAG_URL}, ${RELEASE_ASSET}, the notice "${RELEASE_NOTICE}" and the release check; it must not claim npm ${RELEASE_VERSION} is published, carry the stale local-candidate wording, or present @1.1.2 as the install example`,
+			? `GitHub Release ${RELEASE_TAG} (${RELEASE_ASSET}) and npm ${versionedSpec} shown as published; npm 1.1.2 deprecation and the immutable-snapshot note recorded`
+			: `README must show ${RELEASE_TAG_URL}, ${RELEASE_ASSET}, the notice "${RELEASE_NOTICE}", the deprecation message, the shared tarball hash/integrity and the immutable-snapshot note; it must not present npm 1.1.3 as unpublished or @1.1.2 as the install example`,
 	);
 
 	const changelogHead = /^## \[1\.1\.3\]/m.exec(changelog);
 	const olderEntry = /^## \[1\.1\.2\]/m.exec(changelog);
 	const changelogOk = changelogHead !== null
-		&& /GitHub Release 已发布/.test(changelog)
-		&& /npm 1\.1\.3 未发布/.test(changelog)
+		&& /GitHub Release 与 npm 1\.1\.3 均已发布/.test(changelog)
+		&& /npm 1\.1\.2 已弃用/.test(changelog)
+		&& changelog.includes(DEPRECATION_MESSAGE)
+		&& !/GitHub Release 已发布；npm 1\.1\.3 未发布/.test(changelog)
 		&& !/尚未发布到 npm 或 GitHub|本地发布候选/.test(changelog)
 		&& (olderEntry === null || changelogHead.index < olderEntry.index);
 	add(
 		'changelog-version',
 		changelogOk,
 		changelogOk
-			? 'CHANGELOG.md opens with the 1.1.3 entry marked GitHub Release published and npm 1.1.3 not published'
-			: 'CHANGELOG.md needs a 1.1.3 entry stating GitHub Release published and npm 1.1.3 not published before older entries',
+			? 'CHANGELOG.md opens with the 1.1.3 entry marked published on GitHub and npm, npm 1.1.2 deprecated, embedded npm docs an immutable snapshot'
+			: 'CHANGELOG.md needs a 1.1.3 entry stating GitHub Release and npm 1.1.3 published, npm 1.1.2 deprecated and the immutable npm-docs snapshot before older entries',
 	);
 
 	let packEntry = null;
