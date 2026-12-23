@@ -80,7 +80,7 @@ test('a delegated connection decides trust, even for a trusted non-loopback host
 	assert.equal(admit(ctx, req, res, { method: 'GET' }), true);
 });
 
-test('connection.admit runs on a scope that injects its authentication sub-service', () => {
+test('connection.admit runs on a scope that injects its associated authentication service by its 0.4 key', () => {
 	let injected = null;
 	const child = { connection: { admit: () => ({ peer: {} }) } };
 	const ctx = {
@@ -92,7 +92,7 @@ test('connection.admit runs on a scope that injects its authentication sub-servi
 		},
 	};
 	assert.equal(rejectionOf(ctx, request()), 0);
-	assert.deepEqual(injected, ['connection', 'connection.authentication']);
+	assert.deepEqual(injected, ['connection', 'connection:authentication']);
 });
 
 test('a delegated 403 is answered as forbidden', () => {

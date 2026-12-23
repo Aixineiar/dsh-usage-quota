@@ -2,6 +2,27 @@
 
 本文件记录面向用户的变更；版本号遵循语义化版本，格式参考 Keep a Changelog。
 
+## [2.0.0] - 2026-12-24（本地待发布候选）
+
+> 2.0.0 是本地待发布候选：未提交、未打 tag、未创建 GitHub Release，也未执行 npm publish。上一版 1.1.3 仍是 GitHub Release 与 npm 的最新已发布版本（npm 1.1.2 已弃用）。
+
+### 破坏性变更
+
+- **最低宿主提升到 DSH `^0.4.0-alpha.1`**：`engines.dsh` 由 `^0.3.0-rc.1` 改为 `^0.4.0-alpha.1`，符合当前运行版本且不再声明支持 0.3.x；仍使用 DSH 0.3.x 的用户保留已发布的 1.1.3。
+- **迁移 Cordis 关联服务键**：按安装的升级指南 `v0.4.0-alpha.1/cordis-associate-colon`，`lib/http.js` 中用于请求准入的 `ctx.inject()` 依赖键从 `connection.authentication` 改为 `connection:authentication`；`connection.admit()` 与 `ctx.connection` 属性访问保持不变。运行时对旧 `.` 写法的兼容层仍存在，但本插件不再依赖它。
+
+### 适配核对
+
+- 安装的 DSH 0.4.0-alpha.1 中，`sessionProjections.register/onEventChanged/getProjections`、`sessionQuery.listSessions/observeSession`（`projectionMode`、`data`、`Symbol.dispose` lease）、`workspaceRegistry.archivedSessionIds`、`llm.listProviders/listModels/listConfigurableProviders`、`webServer.register` 路由形状，以及 Client slots `sidebar.footer.action`、`conversation.input.dock`、`main` 和 `locale` / `layout.selectPanel` / `sessions.refreshProjections` / `modelDirectories.directoryFor` 接口均仍存在，调用形状未变。
+- 投影消费的事件字段（`request/header`、`assistant/message`、`assistant/attempt`、`llm/retry-started`、`session/title`）与私有投影缓存布局（`record.rows.usageQuotaByModel.val`）仍与实现一致；私有缓存布局仍是未来升级风险。升级指南中其他 v0.3.0-rc.1 → v0.4.0-alpha.1 条目均未命中本插件的表面。
+- `test/http.test.mjs` 断言改为 `connection:authentication`；发布门禁、README 与插件详情更新为 2.0.0 待发布候选，保留 1.1.3 的已发布记录与 npm 1.1.2 弃用说明。
+- 发布门禁现在读取 README/CHANGELOG/DETAIL 的同一发布状态，接受“本地待发布候选”和“已发布”两套自洽文档并拒绝混合状态；新增离线文档切换脚本 `scripts/mark-release-published.mjs --confirm-published` 与步骤说明 [docs/RELEASING.md](docs/RELEASING.md)，发布后仅更新状态文案即可让 `check:release`、`lint`、`test` 继续通过。
+
+### 验证
+
+- 仓库检查：`npm test`（先运行 `build:check`）、`npm run lint`、`npm run check:release`；结果见交付报告。
+- 隔离宿主：在临时 `DSH_HOME` 与临时 profile 中用安装的 DSH 0.4.0-alpha.1 加载 2.0.0，`GET /api/usage-quota/snapshot` 返回 200，`PUT/GET /api/usage-quota/prices` 成功写入并读回临时存储；同一隔离环境中的 1.1.3 被 `incompatible-version` 拒绝。真实浏览器端到端未执行。
+
 ## [1.1.3] - 2026-12-18（GitHub Release 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用）
 
 > 1.1.3 已通过正式 GitHub Release（tag `v1.1.3`，资产为 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与同名 `.sha256`）**和 npm**（`@aixineiar/dsh-usage-quota@1.1.3`，`dist-tags.latest`）发布；两个渠道的 tarball 逐字节一致（362,037 字节，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`）。npm 上的 `1.1.2` 已弃用：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。

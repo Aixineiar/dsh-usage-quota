@@ -1,8 +1,10 @@
 /**
- * Local release-readiness gate for the `1.1.3` tarball. 1.1.3 is published on
- * both GitHub Release and npm, and npm 1.1.2 is deprecated; the README /
- * CHANGELOG checks keep that status truthful and record that the npm tarball's
- * embedded docs are an immutable pre-publish snapshot.
+ * Local release-readiness gate for the `2.0.0` candidate. 2.0.0 is a local,
+ * unpublished DSH 0.4.0-alpha.1 compatibility release; 1.1.3 remains the latest
+ * version published on both GitHub Release and npm, and npm 1.1.2 is
+ * deprecated. The README / CHANGELOG checks keep both states truthful and
+ * record that the npm 1.1.3 tarball's embedded docs are an immutable
+ * pre-publish snapshot.
  *
  * Everything here is read-only and local: it reads repository files plus the
  * JSON printed by `npm pack --dry-run --json --ignore-scripts --offline`, and
@@ -30,8 +32,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** The one package name every registration and document must use. */
 export const PACKAGE_NAME = '@aixineiar/dsh-usage-quota';
 
-/** The version released on GitHub and published to npm. */
-export const RELEASE_VERSION = '1.1.3';
+/** The version being prepared locally; it is not published yet. */
+export const RELEASE_VERSION = '2.0.0';
+
+/** The DSH range the candidate declares in `engines.dsh`. */
+export const ENGINES_DSH = '^0.4.0-alpha.1';
 
 /** Exact ESLint version pinned in devDependencies and the lockfile. */
 export const ESLINT_VERSION = '10.17.0';
@@ -39,23 +44,58 @@ export const ESLINT_VERSION = '10.17.0';
 /** Node major used by CI (see README "开发" for the rationale). */
 export const CI_NODE_MAJOR = 24;
 
-/** The official GitHub Release tag and its public page. */
+/** Short marker README, CHANGELOG and DETAIL carry while 2.0.0 is unpublished. */
+export const CANDIDATE_MARKER = '2.0.0 是本地待发布候选';
+
+/** The sentence README and CHANGELOG must carry while 2.0.0 is unpublished. */
+export const CANDIDATE_NOTICE = `${CANDIDATE_MARKER}：未提交、未打 tag、未创建 GitHub Release，也未执行 npm publish`;
+
+/** Short marker README, CHANGELOG and DETAIL carry after both channels publish 2.0.0. */
+export const PUBLISHED_NOTICE = '2.0.0 已通过 GitHub Release 与 npm 双渠道发布';
+
+/** GitHub Release coordinates for the 2.0.0 candidate once it is published. */
 export const RELEASE_TAG = `v${RELEASE_VERSION}`;
 export const RELEASE_TAG_URL = `https://github.com/Aixineiar/dsh-usage-quota/releases/tag/${RELEASE_TAG}`;
-
-/** The tarball asset attached to the GitHub Release (npm pack naming). */
 export const RELEASE_ASSET = `aixineiar-dsh-usage-quota-${RELEASE_VERSION}.tgz`;
+export const RELEASE_SPEC = `${PACKAGE_NAME}@${RELEASE_VERSION}`;
 
-/** The tarball size and SHA-256 shared by the GitHub Release asset and the npm publication. */
-export const EXPECTED_TGZ_BYTES = 362037;
-export const EXPECTED_TGZ_SHA256 = '35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec';
-export const NPM_INTEGRITY = 'sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==';
+/** The latest release actually published on both GitHub Release and npm. */
+export const LAST_PUBLISHED_VERSION = '1.1.3';
+export const LAST_PUBLISHED_SPEC = `${PACKAGE_NAME}@${LAST_PUBLISHED_VERSION}`;
+export const LAST_PUBLISHED_TAG = `v${LAST_PUBLISHED_VERSION}`;
+export const LAST_PUBLISHED_TAG_URL = `https://github.com/Aixineiar/dsh-usage-quota/releases/tag/${LAST_PUBLISHED_TAG}`;
+export const LAST_PUBLISHED_ASSET = `aixineiar-dsh-usage-quota-${LAST_PUBLISHED_VERSION}.tgz`;
+export const LAST_PUBLISHED_TGZ_BYTES = 362037;
+export const LAST_PUBLISHED_TGZ_SHA256 = '35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec';
+export const LAST_PUBLISHED_NPM_INTEGRITY = 'sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==';
 
 /** The npm deprecate message placed on 1.1.2 when 1.1.3 was published. */
 export const DEPRECATION_MESSAGE = '旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3';
 
-/** The release-status sentence the README must carry: both channels published, npm 1.1.2 deprecated. */
-export const RELEASE_NOTICE = 'GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）';
+/** The release-status sentence the README must keep for the last published release. */
+export const LAST_PUBLISHED_NOTICE = 'GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）';
+
+/**
+ * Decide which complete documentation state the three public documents carry.
+ *
+ * Candidate and published are the only accepted states. Every one of README,
+ * CHANGELOG and DETAIL must carry the same state's marker, and none of them may
+ * carry the other state's marker. Anything else — a half-updated tree, a
+ * missing marker, or both markers in one file — is `inconsistent`.
+ *
+ * @param readme - README.md text (or null when unreadable).
+ * @param changelog - CHANGELOG.md text (or null when unreadable).
+ * @param detail - docs/DETAIL.md text (or null when unreadable).
+ * @returns `'candidate'`, `'published'`, or `'inconsistent'`.
+ */
+export function detectReleaseState(readme, changelog, detail) {
+	const texts = [readme, changelog, detail];
+	const candidate = texts.map(text => typeof text === 'string' && text.includes(CANDIDATE_MARKER));
+	const published = texts.map(text => typeof text === 'string' && text.includes(PUBLISHED_NOTICE));
+	if (candidate.every(Boolean) && !published.some(Boolean)) return 'candidate';
+	if (published.every(Boolean) && !candidate.some(Boolean)) return 'published';
+	return 'inconsistent';
+}
 
 /** Manifest `exports` map that the DSH loader contract relies on. */
 export const EXPECTED_EXPORTS = Object.freeze({
@@ -398,7 +438,7 @@ export async function runReleaseChecks(options = {}) {
 	const runtimeDependencies = runtimeDependencyFields.filter(field => Object.keys(pkg[field] ?? {}).length > 0);
 	const devKeys = Object.keys(devDependencies);
 	const eslintPinned = devDependencies.eslint === ESLINT_VERSION;
-	const enginesOk = pkg.engines?.dsh === '^0.3.0-rc.1' && pkg.type === 'module';
+	const enginesOk = pkg.engines?.dsh === ENGINES_DSH && pkg.type === 'module';
 	add(
 		'manifest-dependencies-engines',
 		runtimeDependencies.length === 0 && devKeys.length === 1 && devKeys[0] === 'eslint' && eslintPinned && enginesOk,
@@ -498,47 +538,88 @@ export async function runReleaseChecks(options = {}) {
 		&& locale.meta.detail === 'docs/DETAIL.md');
 	add('locale-metadata', localeOk, 'zh/en meta.title, meta.description and meta.detail=docs/DETAIL.md');
 
-	const versionedSpec = `${PACKAGE_NAME}@${RELEASE_VERSION}`;
-	const readmeOk = readme.includes(versionedSpec)
+	const releaseState = detectReleaseState(readme, changelog, detail);
+	add(
+		'release-state-consistent',
+		releaseState !== 'inconsistent',
+		`README/CHANGELOG/DETAIL release state: ${releaseState}`,
+	);
+
+	const candidateReadmeOk = readme.includes(CANDIDATE_NOTICE)
+		&& readme.includes(LAST_PUBLISHED_SPEC)
+		&& readme.includes(LAST_PUBLISHED_TAG_URL)
+		&& readme.includes(LAST_PUBLISHED_ASSET)
+		&& readme.includes(LAST_PUBLISHED_NOTICE)
+		&& readme.includes('从本地工作区安装（2.0.0 候选')
+		&& readme.includes('从 npm 安装（1.1.3 已发布）')
+		&& readme.includes('从 GitHub Release v1.1.3 安装')
+		&& readme.includes('从源码安装')
+		&& !readme.includes(RELEASE_SPEC)
+		&& !readme.includes(`GitHub Release v${RELEASE_VERSION}`)
+		&& !readme.includes(`GitHub Release v${RELEASE_VERSION} 与 npm ${RELEASE_VERSION} 均已发布`)
+		&& !readme.includes(`npm ${RELEASE_VERSION} 已发布`);
+	const publishedReadmeOk = readme.includes(PUBLISHED_NOTICE)
 		&& readme.includes(RELEASE_TAG_URL)
 		&& readme.includes(RELEASE_ASSET)
-		&& !readme.includes(`${PACKAGE_NAME}@1.1.2`)
-		&& readme.includes(RELEASE_NOTICE)
+		&& readme.includes(RELEASE_SPEC)
+		&& readme.includes(`dsh plugin --profile <profile> add ${RELEASE_SPEC}`)
+		&& readme.includes(`从 npm 安装（${RELEASE_VERSION} 已发布）`)
+		&& readme.includes(`从 GitHub Release v${RELEASE_VERSION} 安装`)
+		&& readme.includes('从源码安装')
+		&& readme.includes(`git clone --branch v${RELEASE_VERSION} https://github.com/Aixineiar/dsh-usage-quota.git`)
+		&& readme.includes(LAST_PUBLISHED_SPEC)
+		&& readme.includes(LAST_PUBLISHED_TAG_URL)
+		&& readme.includes(LAST_PUBLISHED_ASSET)
+		&& readme.includes(LAST_PUBLISHED_NOTICE)
+		&& !readme.includes(CANDIDATE_MARKER)
+		&& !readme.includes('从本地工作区安装（2.0.0 候选')
+		&& !readme.includes('已发布的最新版本仍是 1.1.3')
+		&& !readme.includes('2.0.0 尚未发布到 npm')
+		&& !readme.includes('2.0.0 尚未打 tag');
+	const readmeCommonOk = readme.includes(ENGINES_DSH)
 		&& readme.includes(DEPRECATION_MESSAGE)
-		&& readme.includes(EXPECTED_TGZ_SHA256)
-		&& readme.includes(NPM_INTEGRITY)
+		&& readme.includes(LAST_PUBLISHED_TGZ_SHA256)
+		&& readme.includes(LAST_PUBLISHED_NPM_INTEGRITY)
 		&& readme.includes('362,037 字节')
 		&& readme.includes('npm deprecate')
 		&& readme.includes('已发布字节不可变')
-		&& !readme.includes('本地发布候选')
-		&& !readme.includes('尚未发布到 npm 或 GitHub')
+		&& !readme.includes(`${PACKAGE_NAME}@1.1.2`)
 		&& !readme.includes('**npm 上还没有 1.1.3**')
 		&& !readme.includes('**npm 1.1.3 尚未发布**')
-		&& !readme.includes(`npm ${RELEASE_VERSION} 未发布`)
 		&& readme.includes('npm run check:release');
+	const readmeOk = readmeCommonOk
+		&& (releaseState === 'candidate' ? candidateReadmeOk : releaseState === 'published' && publishedReadmeOk);
 	add(
 		'readme-release-status',
 		readmeOk,
 		readmeOk
-			? `GitHub Release ${RELEASE_TAG} (${RELEASE_ASSET}) and npm ${versionedSpec} shown as published; npm 1.1.2 deprecation and the immutable-snapshot note recorded`
-			: `README must show ${RELEASE_TAG_URL}, ${RELEASE_ASSET}, the notice "${RELEASE_NOTICE}", the deprecation message, the shared tarball hash/integrity and the immutable-snapshot note; it must not present npm 1.1.3 as unpublished or @1.1.2 as the install example`,
+			? `README is coherent with state=${releaseState} for ${ENGINES_DSH}; ${LAST_PUBLISHED_VERSION} history, deprecation and immutable-snapshot notes recorded`
+			: `README must match state=${releaseState}: candidate docs need the unpublished notice, no ${RELEASE_SPEC} install example and the 1.1.3 history; published docs need "${PUBLISHED_NOTICE}", ${RELEASE_TAG_URL}, ${RELEASE_SPEC}, ${RELEASE_ASSET}, the v${RELEASE_VERSION} install headings and no candidate-only wording; both need ${ENGINES_DSH}, 1.1.3 history, deprecation and immutable-snapshot notes`,
 	);
 
-	const changelogHead = /^## \[1\.1\.3\]/m.exec(changelog);
-	const olderEntry = /^## \[1\.1\.2\]/m.exec(changelog);
+	const changelogHead = /^## \[2\.0\.0\]/m.exec(changelog);
+	const previousEntry = /^## \[1\.1\.3\]/m.exec(changelog);
+	const releaseSection = previousEntry === null ? '' : changelog.slice(0, previousEntry.index);
+	const candidateChangelogOk = releaseSection.includes(CANDIDATE_NOTICE)
+		&& !releaseSection.includes(PUBLISHED_NOTICE);
+	const publishedChangelogOk = releaseSection.includes(PUBLISHED_NOTICE)
+		&& !releaseSection.includes(CANDIDATE_MARKER);
 	const changelogOk = changelogHead !== null
+		&& previousEntry !== null
+		&& changelogHead.index < previousEntry.index
+		&& releaseSection.includes(ENGINES_DSH)
+		&& releaseSection.includes('connection:authentication')
 		&& /GitHub Release 与 npm 1\.1\.3 均已发布/.test(changelog)
 		&& /npm 1\.1\.2 已弃用/.test(changelog)
 		&& changelog.includes(DEPRECATION_MESSAGE)
 		&& !/GitHub Release 已发布；npm 1\.1\.3 未发布/.test(changelog)
-		&& !/尚未发布到 npm 或 GitHub|本地发布候选/.test(changelog)
-		&& (olderEntry === null || changelogHead.index < olderEntry.index);
+		&& (releaseState === 'candidate' ? candidateChangelogOk : releaseState === 'published' && publishedChangelogOk);
 	add(
 		'changelog-version',
 		changelogOk,
 		changelogOk
-			? 'CHANGELOG.md opens with the 1.1.3 entry marked published on GitHub and npm, npm 1.1.2 deprecated, embedded npm docs an immutable snapshot'
-			: 'CHANGELOG.md needs a 1.1.3 entry stating GitHub Release and npm 1.1.3 published, npm 1.1.2 deprecated and the immutable npm-docs snapshot before older entries',
+			? `CHANGELOG.md opens with the 2.0.0 ${releaseState} entry for ^0.4.0-alpha.1 and connection:authentication; 1.1.3/1.1.2 publication history stays below`
+			: `CHANGELOG.md needs a 2.0.0 entry matching state=${releaseState} (candidate: "${CANDIDATE_NOTICE}"; published: "${PUBLISHED_NOTICE}") with ^0.4.0-alpha.1 and connection:authentication before the 1.1.3 entry; the 1.1.3 publication/deprecation history must stay truthful`,
 	);
 
 	let packEntry = null;

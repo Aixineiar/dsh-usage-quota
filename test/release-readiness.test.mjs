@@ -1,7 +1,9 @@
 /**
- * Release-readiness and documentation-contract checks for 1.1.3: published on
- * both GitHub Release and npm, with npm 1.1.2 deprecated and the npm tarball's
- * embedded docs recorded as an immutable pre-publish snapshot.
+ * Release-readiness and documentation-contract checks for 2.0.0. The docs may
+ * be in either coherent state — the local unpublished candidate or the
+ * published 2.0.0 release — and README, CHANGELOG and DETAIL must agree on the
+ * same state. In both states the 1.1.3 publication history, npm 1.1.2
+ * deprecation and npm 1.1.3 tarball's immutable pre-publish docs stay recorded.
  *
  * The heavy lifting lives in `scripts/check-release-readiness.mjs`: it runs
  * the real dry-run pack once (read-only, offline, `--ignore-scripts`) and
@@ -16,18 +18,28 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
+	CANDIDATE_MARKER,
+	CANDIDATE_NOTICE,
 	CI_NODE_MAJOR,
 	DEPRECATION_MESSAGE,
+	ENGINES_DSH,
 	ESLINT_VERSION,
 	EXPECTED_SCRIPTS,
-	EXPECTED_TGZ_SHA256,
-	NPM_INTEGRITY,
+	LAST_PUBLISHED_ASSET,
+	LAST_PUBLISHED_NPM_INTEGRITY,
+	LAST_PUBLISHED_NOTICE,
+	LAST_PUBLISHED_SPEC,
+	LAST_PUBLISHED_TAG_URL,
+	LAST_PUBLISHED_TGZ_SHA256,
+	LAST_PUBLISHED_VERSION,
 	PACKAGE_NAME,
+	PUBLISHED_NOTICE,
 	RELEASE_ASSET,
-	RELEASE_NOTICE,
+	RELEASE_SPEC,
 	RELEASE_TAG_URL,
 	RELEASE_VERSION,
 	auditPackEntries,
+	detectReleaseState,
 	findPrivateData,
 	parsePackJson,
 	runReleaseChecks,
@@ -58,6 +70,7 @@ const [manifestText, lockText, readme, detail, changelog, license, gitignore, wo
 const manifest = JSON.parse(manifestText);
 const lock = JSON.parse(lockText);
 const docs = `${readme}\n${detail}`;
+const state = detectReleaseState(readme, changelog, detail);
 
 test('the local release gate passes every check', () => {
 	const failed = report.checks.filter(check => !check.ok);
@@ -71,12 +84,13 @@ test('the local release gate passes every check', () => {
 	assert.ok(report.pack !== null, 'npm pack --dry-run --json --ignore-scripts --offline must produce a listing');
 });
 
-test('package and lockfile agree on the published 1.1.3 release', () => {
+test('package and lockfile agree on the 2.0.0 release', () => {
 	assert.equal(manifest.name, PACKAGE_NAME);
 	assert.equal(manifest.version, RELEASE_VERSION);
-	assert.equal(manifest.version, '1.1.3');
+	assert.equal(manifest.version, '2.0.0');
 	assert.equal(manifest.license, 'MIT');
-	assert.equal(manifest.engines.dsh, '^0.3.0-rc.1');
+	assert.equal(manifest.engines.dsh, ENGINES_DSH);
+	assert.equal(manifest.engines.dsh, '^0.4.0-alpha.1');
 	assert.equal(manifest.devDependencies.eslint, ESLINT_VERSION);
 	assert.equal(Object.keys(manifest.devDependencies).length, 1, 'eslint is the only devDependency');
 	for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
@@ -141,6 +155,7 @@ test('the packed payload is the runtime allowlist only', () => {
 		'lib/prices.js',
 	];
 	for (const path of required) assert.ok(files.includes(path), `tarball is missing ${path}`);
+	assert.ok(files.includes('docs/RELEASING.md'), 'tarball must include the release runbook');
 	for (const path of files) {
 		assert.doesNotMatch(
 			path,
@@ -176,29 +191,53 @@ test('the privacy scan detects synthetic secrets and local user paths', () => {
 	assert.ok(findPrivateData('source lives in /home/alice/project/file.js').includes('unix-user-home'));
 });
 
-test('README presents 1.1.3 as published on GitHub and npm, with npm 1.1.2 deprecated', () => {
-	assert.ok(readme.includes(`${PACKAGE_NAME}@${RELEASE_VERSION}`), 'README must show the published scoped npm install spec');
-	assert.ok(readme.includes(RELEASE_TAG_URL), 'README must link the GitHub Release v1.1.3');
-	assert.ok(readme.includes(RELEASE_ASSET), 'README must name the Release tarball asset');
-	assert.ok(readme.includes(RELEASE_NOTICE), 'README must state GitHub and npm 1.1.3 are published and npm 1.1.2 is deprecated');
+test('README follows the same 2.0.0 release state as CHANGELOG and DETAIL', () => {
+	assert.ok(state === 'candidate' || state === 'published', `docs must be a coherent release state, got ${state}`);
+	assert.ok(readme.includes(ENGINES_DSH), 'README must state the DSH 0.4 compatibility requirement');
+	assert.ok(readme.includes(LAST_PUBLISHED_SPEC), 'README must keep the last published scoped npm spec');
+	assert.ok(readme.includes(LAST_PUBLISHED_VERSION), 'README must name the last published version');
+	assert.ok(readme.includes(LAST_PUBLISHED_TAG_URL), 'README must link the last published GitHub Release');
+	assert.ok(readme.includes(LAST_PUBLISHED_ASSET), 'README must name the last published Release tarball asset');
+	assert.ok(readme.includes(LAST_PUBLISHED_NOTICE), 'README must state GitHub and npm 1.1.3 are published and npm 1.1.2 is deprecated');
 	assert.ok(readme.includes(DEPRECATION_MESSAGE), 'README must record the npm deprecation message placed on 1.1.2');
-	assert.ok(readme.includes(EXPECTED_TGZ_SHA256), 'README must record the shared tarball SHA-256');
-	assert.ok(readme.includes(NPM_INTEGRITY), 'README must record the npm integrity of the same tarball');
+	assert.ok(readme.includes(LAST_PUBLISHED_TGZ_SHA256), 'README must record the shared tarball SHA-256');
+	assert.ok(readme.includes(LAST_PUBLISHED_NPM_INTEGRITY), 'README must record the npm integrity of the same tarball');
 	assert.ok(readme.includes('362,037 字节'), 'README must record the shared tarball size');
 	assert.ok(!readme.includes(`${PACKAGE_NAME}@1.1.2`), 'README must not present the deprecated 1.1.2 artifact as an install example');
-	assert.ok(!readme.includes('本地发布候选'));
-	assert.ok(!readme.includes('尚未发布到 npm 或 GitHub'));
 	assert.ok(!readme.includes('**npm 上还没有 1.1.3**'));
 	assert.ok(!readme.includes('**npm 1.1.3 尚未发布**'));
 	assert.ok(readme.includes('已发布字节不可变'), 'README must record that the npm tarball docs are an immutable pre-publish snapshot');
 	assert.match(readme, /npm publish/);
 	assert.match(readme, /npm deprecate/);
-	assert.match(readme, /真实(?:隔离 )?DSH profile/);
-	assert.match(readme, /从 npm 安装（1\.1\.3 已发布）/);
-	assert.match(readme, /从 GitHub Release v1\.1\.3 安装/);
+	assert.match(readme, /真实浏览器端到端/);
+	assert.match(readme, /临时 `DSH_HOME`/);
 	assert.match(readme, /从源码安装/);
-	assert.match(readme, /v1\.1\.3/);
-	assert.match(readme, /GitHub 上仍只保留 `v1\.1\.3` Release/);
+	if (state === 'candidate') {
+		assert.ok(readme.includes(CANDIDATE_NOTICE), 'README must state 2.0.0 is a local unpublished candidate');
+		assert.ok(!readme.includes(`${PACKAGE_NAME}@${RELEASE_VERSION}`), 'candidate README must not present 2.0.0 as an installable npm spec');
+		assert.ok(!readme.includes(`GitHub Release v${RELEASE_VERSION}`), 'candidate README must not name an unpublished GitHub Release');
+		assert.ok(!readme.includes(`GitHub Release v${RELEASE_VERSION} 与 npm ${RELEASE_VERSION} 均已发布`), 'candidate README must not claim 2.0.0 is published');
+		assert.ok(!readme.includes(`npm ${RELEASE_VERSION} 已发布`), 'candidate README must not claim npm 2.0.0 is published');
+		assert.match(readme, /从 npm 安装（1\.1\.3 已发布）/);
+		assert.match(readme, /从 GitHub Release v1\.1\.3 安装/);
+		assert.match(readme, /从本地工作区安装（2\.0\.0 候选/);
+		assert.match(readme, /v1\.1\.3/);
+		assert.match(readme, /GitHub 上仍只保留 `v1\.1\.3` Release/);
+	} else {
+		assert.ok(readme.includes(PUBLISHED_NOTICE), 'published README must carry the published notice');
+		assert.ok(readme.includes(RELEASE_SPEC), 'published README must present the published scoped npm spec');
+		assert.ok(readme.includes(RELEASE_TAG_URL), 'published README must link the v2.0.0 GitHub Release');
+		assert.ok(readme.includes(RELEASE_ASSET), 'published README must name the v2.0.0 Release tarball asset');
+		assert.ok(readme.includes(`dsh plugin --profile <profile> add ${RELEASE_SPEC}`), 'published README must give the published npm install command');
+		assert.match(readme, /从 npm 安装（2\.0\.0 已发布）/);
+		assert.match(readme, /从 GitHub Release v2\.0\.0 安装/);
+		assert.ok(readme.includes('git clone --branch v2.0.0 https://github.com/Aixineiar/dsh-usage-quota.git'));
+		assert.ok(!readme.includes(CANDIDATE_MARKER), 'published README must not keep candidate-state wording');
+		assert.ok(!readme.includes('已发布的最新版本仍是 1.1.3'), 'published README must not call 1.1.3 the latest published version');
+		assert.ok(!readme.includes('从本地工作区安装（2.0.0 候选'), 'published README must not present the local candidate install block');
+		assert.ok(!readme.includes('2.0.0 尚未发布到 npm'), 'published README must not say npm 2.0.0 is unpublished');
+		assert.ok(!readme.includes('2.0.0 尚未打 tag'), 'published README must not say v2.0.0 is untagged');
+	}
 });
 
 test('README and DETAIL describe the shipped UI, counting and archive semantics', () => {
@@ -257,17 +296,27 @@ test('README and DETAIL describe the shipped UI, counting and archive semantics'
 	assert.match(docs, /原子/);
 });
 
-test('CHANGELOG opens with the 1.1.3 entry marked published on GitHub and npm with 1.1.2 deprecated before 1.1.2', () => {
-	const head = /^## \[1\.1\.3\]/m.exec(changelog);
-	const older = /^## \[1\.1\.2\]/m.exec(changelog);
-	assert.ok(head !== null, 'CHANGELOG needs a 1.1.3 entry');
-	assert.ok(older !== null, 'CHANGELOG keeps the 1.1.2 entry');
-	assert.ok(head.index < older.index, '1.1.3 must be the newest entry');
+test('CHANGELOG opens with the 2.0.0 entry in the detected release state and keeps the 1.1.3 publication history', () => {
+	const head = /^## \[2\.0\.0\]/m.exec(changelog);
+	const previous = /^## \[1\.1\.3\]/m.exec(changelog);
+	const section = previous === null ? '' : changelog.slice(0, previous.index);
+	assert.ok(head !== null, 'CHANGELOG needs a 2.0.0 entry');
+	assert.ok(previous !== null, 'CHANGELOG keeps the 1.1.3 entry');
+	assert.ok(head.index < previous.index, '2.0.0 must be the newest entry');
+	assert.ok(state === 'candidate' || state === 'published', `docs must be a coherent release state, got ${state}`);
+	if (state === 'candidate') {
+		assert.ok(section.includes(CANDIDATE_NOTICE), 'candidate 2.0.0 entry must carry the unpublished notice');
+		assert.ok(!section.includes(PUBLISHED_NOTICE), 'candidate 2.0.0 entry must not claim publication');
+		assert.ok(!changelog.includes('GitHub Release 与 npm 2.0.0 均已发布'));
+	} else {
+		assert.ok(section.includes(PUBLISHED_NOTICE), 'published 2.0.0 entry must carry the published notice');
+		assert.ok(!section.includes(CANDIDATE_MARKER), 'published 2.0.0 entry must not keep candidate wording');
+	}
+	assert.ok(section.includes(ENGINES_DSH), '2.0.0 entry must record the DSH range');
+	assert.ok(section.includes('connection:authentication'), '2.0.0 entry must record the migrated associated service key');
 	assert.match(changelog, /GitHub Release 与 npm 1\.1\.3 均已发布；npm 1\.1\.2 已弃用/);
 	assert.ok(changelog.includes(DEPRECATION_MESSAGE));
 	assert.ok(!changelog.includes('GitHub Release 已发布；npm 1.1.3 未发布'));
-	assert.ok(!changelog.includes('本地发布候选'));
-	assert.ok(!changelog.includes('尚未发布到 npm 或 GitHub'));
 	assert.match(changelog, /npm publish/);
 	assert.ok(changelog.includes('已发布字节不可变'));
 	assert.match(changelog, /4000/);

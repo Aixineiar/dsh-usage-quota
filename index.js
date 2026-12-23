@@ -58,8 +58,9 @@ export async function apply(ctx) {
 			if (written > 0) snapshot.markArchiveDirty();
 		},
 	});
-	// DSH resolves `connection.admit()`'s `connection.authentication` through the
-	// caller's fiber; establish that fiber before the first request can arrive.
+	// DSH resolves `connection.admit()`'s `connection:authentication` associated
+	// service through the caller's fiber; establish that fiber before the first
+	// request can arrive.
 	primeConnection(ctx);
 	let flushTimer = null;
 

@@ -6,12 +6,12 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 ## 发布状态
 
-- **1.1.3 已通过 GitHub Release 与 npm 双渠道发布**：正式 GitHub Release（非 draft / pre-release），tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 ；npm 包 `@aixineiar/dsh-usage-quota@1.1.3` 已发布，`dist-tags.latest` 指向 1.1.3（public）。`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 1.1.3。**GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）。**
+- **2.0.0 是本地待发布候选：未提交、未打 tag、未创建 GitHub Release，也未执行 npm publish**。`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 2.0.0；它适配 DSH `^0.4.0-alpha.1`（最低 `0.4.0-alpha.1`）。2.0.0 尚未发布到任何渠道，不能从 npm 或 GitHub Release 安装；对外发布须另行独立验收、提交、打 tag 并获明确授权。
+- **已发布的最新版本仍是 1.1.3**：正式 GitHub Release（非 draft / pre-release），tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 ；npm 包 `@aixineiar/dsh-usage-quota@1.1.3` 已发布，`dist-tags.latest` 指向 1.1.3（public）。**GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）。** 1.1.3 声明 `engines.dsh=^0.3.0-rc.1`，不包含本轮 0.4 适配，会被 DSH 0.4.0-alpha.1 以 `incompatible-version` 拒绝。GitHub 上仍只保留 `v1.1.3` Release（旧 v1.1.2、v1.1.1 Release 已清理，tags 保留）。
 - **两个渠道的 1.1.3 制品逐字节一致**：文件名 `aixineiar-dsh-usage-quota-1.1.3.tgz`，大小 **362,037 字节**，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`（GitHub Release 另附同名 `.sha256` 附件；npm 上对应 `dist.integrity` 为 `sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==`，`dist.shasum` 为 `6e813304d4b41d0aed3b12735c97c8c45a770610`）。
-- **npm 1.1.2 已弃用**：`npm deprecate` 消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.2 是旧制品（客户端注册名仍是旧的无 scope 值），不包含 1.1.3 的修复；请升级到 1.1.3，不要再安装或使用 1.1.2。
-- **已发布字节不可变**：npm 上 1.1.3 的 tarball 与 GitHub Release 资产同字节；其内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`，反映当时 npm 尚未发布的状态），**npm 已发布字节无法更改**。仓库当前文档（本文件、[CHANGELOG.md](CHANGELOG.md)）、后续 docs 提交与更新后的 GitHub Release 说明才是最新状态。
-- 已按用户明确授权完成的对外动作：提交并推送 `main`；创建并推送 annotated tag `v1.1.3`；创建 GitHub Release `v1.1.3`（tarball 与 `.sha256`）；删除旧 GitHub Releases `v1.1.2`、`v1.1.1`（tags `v1.1.1`、`v1.1.2` 保留）；`npm publish` 1.1.3（public，latest）；`npm deprecate` 1.1.2；提交并推送发布后的文档 follow-up（`main` 前进；**tag `v1.1.3` 与 GitHub Release 资产保持不变**）。GitHub 上仍只保留 `v1.1.3` Release。
-- 仍属隔离环境补验项（不由本仓库自动测试保证）：真实隔离 DSH profile 安装与真实浏览器端到端复验、最低宿主 `0.3.0-rc.1` 兼容回归。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。
+- **npm 1.1.2 已弃用**：`npm deprecate` 消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.2 是旧制品（客户端注册名仍是旧的无 scope 值），不包含 1.1.3 的修复；DSH 0.3.x 用户请升级到 1.1.3，DSH 0.4.0-alpha.1 用户请使用 2.0.0 候选，不要再安装或使用 1.1.2。
+- **已发布字节不可变**：npm 上 1.1.3 的 tarball 与 GitHub Release 资产同字节；其内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`，反映当时 npm 尚未发布的状态），**npm 已发布字节无法更改**。仓库当前文档（本文件、[CHANGELOG.md](CHANGELOG.md)）已更新为 2.0.0 待发布候选；1.1.3 的已发布记录与不可变说明保留，后续 docs 提交与更新后的 GitHub Release 说明才是最新状态。
+- **已验证与未验证**：本轮在临时 `DSH_HOME` 与临时 profile 中用当前安装的 DSH 0.4.0-alpha.1 加载了 2.0.0 候选，并验证快照、模型清单及价格保存/读取 HTTP 路由；真实浏览器端到端与性能回归未在本轮执行。上一轮按授权完成的 1.1.3 发布、npm 1.1.2 弃用、旧 Release 清理以及推送 `main`/tag 保持不变；本轮没有执行提交、推送、打 tag 或发布。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。
 
 ## 界面预览
 
@@ -47,7 +47,7 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 ### 环境要求
 
-- DeepSeek Harness：`^0.3.0-rc.1`（最低 `0.3.0-rc.1`，声明在 `package.json` 的 `engines.dsh`）。
+- DeepSeek Harness：`^0.4.0-alpha.1`（最低 `0.4.0-alpha.1`，声明在 `package.json` 的 `engines.dsh`；本轮在安装的 `0.4.0-alpha.1` 上验证）。仍在使用 DSH 0.3.x 的用户请使用已发布的 1.1.3；2.0.0 不再声明支持 0.3.x。
 - 需要带 Web 界面的 DSH 宿主，并能提供 `sessionProjections`、`webServer`，以及用于读取会话和模型的宿主服务。
 - 没有第三方运行时依赖，也不需要单独构建即可使用：仓库已包含生成的 `client.js` 与 `locale/*.json`。`eslint` 是唯一的开发依赖（devDependency），只在本地检查和 CI 中使用。
 
@@ -55,15 +55,23 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 本仓库是一个 DSH 组合包（bundle），`package.json` 已声明 `dsh.bundle`，自带的 `cordis.patch.yml` 会插入 `usage-quota` 行。
 
+**从本地工作区安装（2.0.0 候选，仅适用于 DSH `^0.4.0-alpha.1`）**：2.0.0 是本地待发布候选，尚未对外发布；在隔离 profile 中直接添加本仓库目录：
+
+```sh
+dsh plugin --profile <profile> add <本仓库路径>
+```
+
+2.0.0 尚未打 tag，请不要按 `v2.0.0` 检出；当前也没有可用于安装的 npm 版本。请保持独立验收与发布授权分离。
+
 **从 npm 安装（1.1.3 已发布）**：在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）**，输入包名 `@aixineiar/dsh-usage-quota`（或带版本 `@aixineiar/dsh-usage-quota@1.1.3`），确认后安装。或使用 DSH CLI：
 
 ```sh
 dsh plugin --profile <profile> add @aixineiar/dsh-usage-quota@1.1.3
 ```
 
-npm 的 `latest` 现为 1.1.3。1.1.2 已被弃用（`npm deprecate` 消息：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`），不要再安装 1.1.2。npm 上 1.1.3 的 tarball 与 GitHub Release 资产逐字节一致，但 tarball 内嵌的 README/CHANGELOG 是发布前快照（见「发布状态」的不可变说明）。
+npm 的 `latest` 现为 1.1.3，适用于仍在使用 DSH 0.3.x 的用户；它不能用于 DSH 0.4.0-alpha.1。1.1.2 已被弃用（`npm deprecate` 消息：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`），不要再安装 1.1.2。npm 上 1.1.3 的 tarball 与 GitHub Release 资产逐字节一致，但 tarball 内嵌的 README/CHANGELOG 是发布前快照（见「发布状态」的不可变说明）。
 
-**从 GitHub Release v1.1.3 安装（可选，附 `.sha256` 校验）**：
+**从 GitHub Release v1.1.3 安装（可选，附 `.sha256` 校验；仅限 DSH 0.3.x）**：
 
 1. 打开 [GitHub Release v1.1.3](https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3)，下载 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与 `aixineiar-dsh-usage-quota-1.1.3.tgz.sha256`。
 2. 校验并解压（得到 `package/` 目录）：
@@ -81,7 +89,7 @@ Windows 可用 `certutil -hashfile aixineiar-dsh-usage-quota-1.1.3.tgz SHA256` �
 dsh plugin --profile <profile> add <解压出的 package 目录>
 ```
 
-**从源码安装（开发或固定检出）**：克隆本仓库并检出 `v1.1.3` 标签后，在插件页选择本仓库目录，或执行 DSH CLI：
+**从源码安装已发布 1.1.3（开发或固定检出；仅限 DSH 0.3.x）**：克隆本仓库并检出 `v1.1.3` 标签后，在插件页选择本仓库目录，或执行 DSH CLI：
 
 ```sh
 git clone --branch v1.1.3 https://github.com/Aixineiar/dsh-usage-quota.git
@@ -90,7 +98,7 @@ dsh plugin --profile <profile> add <本仓库路径>
 
 安装与运行插件不需要 `npm install`；`npm ci` 只用于本地开发与门禁（安装 ESLint 及其锁定的开发依赖）。
 
-> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。npm 上的 1.1.2 已弃用，请使用 1.1.3 或更新版本；当前 `latest` 为 1.1.3。
+> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。npm 上的 1.1.2 已弃用；当前 `latest` 为已发布的 1.1.3（仅限 DSH 0.3.x）。2.0.0 尚未发布到 npm，请勿尝试按 2.0.0 安装。
 
 启用后，侧栏页脚会出现 **用量额度** 入口；点击可打开用量页，页头右侧的 **价格设置** 可进入价格页。
 
@@ -176,10 +184,10 @@ dsh plugin --profile <profile> add <本仓库路径>
 ## 已知限制
 
 - 「含已删除」依赖插件自己的本机归档，只对已不在宿主会话列表中的记录生效；归档被清理或记录被裁掉后，这些已退出会话的用量无法找回。归档最多保留最近 4000 个会话、每个模型 371 天的日汇总。
-- 回填依赖 DSH 的私有投影缓存布局，只影响历史回填；安装插件之后的新用量会实时捕获。真实最低宿主版本（`0.3.0-rc.1`）的兼容性仍需隔离宿主回归，本轮没有把它记为已验证。
+- 回填依赖 DSH 的私有投影缓存布局，只影响历史回填；安装插件之后的新用量会实时捕获。已按安装的 0.4.0-alpha.1 源码核对：`session_projcache` 仍是每会话一个 `<id>.json`，`record.rows.usageQuotaByModel.val` / `.ver` 与 `record.identity.inheritedEventCount` 仍可读；宿主日后改这套布局，回填就会失效。2.0.0 不再声明支持 0.3.x。
 - 计价分桶与日期键使用宿主进程本地时区；历史数据不会因更换时区而重新分桶。
 - 分时明细不进入会话摘要（投影声明 `wire.summary: false`），只走实时投影与本地归档；缺少分时明细或被截断的记录只能按模型首个已定价时段估算，精度低于逐小时计价。
-- 页面在真实 DSH 宿主 + 浏览器中的首屏/安装端到端性能未在本仓库的自动测试里复现；自动测试覆盖的是 Node 下的宿主聚合、计价、持久化与生成物校验，真实宿主/浏览器验证需要在隔离 profile 中另行执行。
+- 页面在真实 DSH 宿主 + 浏览器中的首屏/安装端到端性能未在本仓库的自动测试里复现；自动测试覆盖的是 Node 下的宿主聚合、计价、持久化与生成物校验。本轮另在临时 `DSH_HOME` 与临时 profile 中用安装的 0.4.0-alpha.1 验证插件加载、快照/模型/价格 HTTP 路由，但未做真实浏览器端到端或性能回归。
 - 没有任何内置价格，也不提供从供应商账单导入或自动更新单价的功能。
 - 不提供用量/费用导出（CSV/JSON）或价格版本/生效日期功能；它们暂缓，等待产品决策。
 
@@ -202,8 +210,8 @@ npm pack --dry-run --ignore-scripts   # 手工查看会进入 tarball 的文件
 
 - **生成物不要手改**：`client.js` 与 `locale/*.json` 由 `node scripts/build-client.mjs` 根据 `client/src/*.js`、内联的 `lib/shared.js` / `lib/schedule.js` 与 `client/src/text.js` 生成；改了这些源码后先 `npm run build`，再跑 `npm run build:check` 或 `npm test`。`test` 脚本串联了 `build:check`，所以 `npm test` 不可能在生成物过期时通过。
 - **ESLint 配置**：`eslint.config.js` 对宿主、脚本、配置、测试启用 `no-undef` / `no-unreachable`（错误）与 `no-unused-vars` / `no-useless-escape`（警告）。`client/src/*.js` 不是一组自包含文件：有些是测试可以直接导入的 ES 模块，有些是拼接进同一个 factory 作用域的源码片段；构建脚本会剥掉 `import` / `export` 并拼成 `client.js`，源码还会引用共享作用域里的 `React`、`P`、`require` 或兄弟片段函数。因此配置只排除 `_prelude.js` / `_footer.js` 这两个无法单独解析的包装片段（`apply.js` 用 `globalReturn` 解析其顶层 `return`）；`client/src/*.js` 逐文件只检查语法、不可达代码与无用转义，跨文件的 `no-undef` / `no-unused-vars` 统一在**组装后的 `client.js`**（真实作用域）上执行。当前生成物里只有若干 `no-unused-vars` 警告（内联共享模块中浏览器半未用到的辅助函数，以及仅供测试/导入方使用的计价辅助），`no-undef` / `no-unreachable` 为 0 错误，`npm run lint` 退出码为 0。
-- **发布门禁**：`npm run check:release`（`scripts/check-release-readiness.mjs`）完全本地、只读、不联网：静态核对版本/lockfile、`exports` / `dsh` / `files` / `engines` / `devDependencies`、`LICENSE` 与 `.gitignore`、脚本门禁、CI 工作流、`client.js` 注册 id 与包名一致、locale 元数据、README 的 GitHub Release / npm 1.1.3 发布状态与 npm 1.1.2 弃用声明、相对链接、`CHANGELOG`；随后用 `npm pack --dry-run --json --ignore-scripts --offline` 核对包内容仅为运行时载荷（不含 `.code-review`、`test/`、`scripts/`、`client/src/`、`.github/`、`node_modules/` 等），并对包内文本扫描凭据模式与本机用户路径。`--json` 输出机器可读结果，`--no-pack` 只跑静态项。
-- **发布前钩子**：`npm publish` 会先执行 `prepublishOnly`（`npm run check:release && npm run lint && npm test`），任何一项失败都会阻止发布；CI 同样执行这些门禁。仓库里没有自动 `push`、打 tag、发布或创建 Release 的脚本；对外动作只在获得明确授权后手工执行（本轮 GitHub Release v1.1.3、npm 1.1.3、npm 1.1.2 弃用与旧 Release 清理均已按授权完成；`tag v1.1.3` 与 GitHub Release 资产未因后续文档提交而移动或替换）。
+- **发布门禁**：`npm run check:release`（`scripts/check-release-readiness.mjs`）完全本地、只读、不联网：静态核对版本/lockfile、`exports` / `dsh` / `files` / `engines` / `devDependencies`、`LICENSE` 与 `.gitignore`、脚本门禁、CI 工作流、`client.js` 注册 id 与包名一致、locale 元数据、README/CHANGELOG/DETAIL 的 2.0.0 发布状态自洽性（按同一真实状态接受“本地待发布候选”与“已发布”两套文档）、`^0.4.0-alpha.1` 要求与 1.1.3/npm 1.1.2 历史记录、相对链接；随后用 `npm pack --dry-run --json --ignore-scripts --offline` 核对包内容仅为运行时载荷（不含 `.code-review`、`test/`、`scripts/`、`client/src/`、`.github/`、`node_modules/` 等），并对包内文本扫描凭据模式与本机用户路径。`--json` 输出机器可读结果，`--no-pack` 只跑静态项。2.0.0 真实发布后的状态切换步骤见 [docs/RELEASING.md](docs/RELEASING.md)。
+- **发布前钩子**：`npm publish` 会先执行 `prepublishOnly`（`npm run check:release && npm run lint && npm test`），任何一项失败都会阻止发布；CI 同样执行这些门禁。仓库里没有自动 `push`、打 tag、发布或创建 Release 的脚本；对外动作只在获得明确授权后手工执行（上一轮按授权完成了 GitHub Release v1.1.3、npm 1.1.3、npm 1.1.2 弃用与旧 Release 清理；`tag v1.1.3` 与 GitHub Release 资产未因后续文档提交而移动或替换。2.0.0 的发布与发布后状态更新必须单独获得授权，并按 [docs/RELEASING.md](docs/RELEASING.md) 执行）。
 - **测试组织**：`test/*.test.mjs` 使用 Node 内置测试运行器（`node --test` 自动发现），覆盖宿主聚合/归档/恢复/价格/路由/HTTP、客户端计价与交互行为、真实生成物 smoke 以及本发布门禁（`test/release-readiness.test.mjs`）。测试只读取仓库文件、使用系统临时目录与合成数据，不读取 `.env*`、凭据或用户真实 profile，也不联网。
 
 ## 许可
