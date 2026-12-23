@@ -2,9 +2,9 @@
 
 本文件记录面向用户的变更；版本号遵循语义化版本，格式参考 Keep a Changelog。
 
-## [2.0.0] - 2026-12-24（本地待发布候选）
+## [2.0.0] - 2026-12-24
 
-> 2.0.0 是本地待发布候选：未提交、未打 tag、未创建 GitHub Release，也未执行 npm publish。上一版 1.1.3 仍是 GitHub Release 与 npm 的最新已发布版本（npm 1.1.2 已弃用）。
+> 2.0.0 已通过 GitHub Release 与 npm 双渠道发布。上一版 1.1.3 仍可通过 GitHub Release 与 npm 安装（npm 1.1.2 已弃用）。
 
 ### 破坏性变更
 

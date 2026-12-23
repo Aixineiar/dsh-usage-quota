@@ -6,12 +6,12 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 ## 发布状态
 
-- **2.0.0 是本地待发布候选：未提交、未打 tag、未创建 GitHub Release，也未执行 npm publish**。`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 2.0.0；它适配 DSH `^0.4.0-alpha.1`（最低 `0.4.0-alpha.1`）。2.0.0 尚未发布到任何渠道，不能从 npm 或 GitHub Release 安装；对外发布须另行独立验收、提交、打 tag 并获明确授权。
-- **已发布的最新版本仍是 1.1.3**：正式 GitHub Release（非 draft / pre-release），tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 ；npm 包 `@aixineiar/dsh-usage-quota@1.1.3` 已发布，`dist-tags.latest` 指向 1.1.3（public）。**GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）。** 1.1.3 声明 `engines.dsh=^0.3.0-rc.1`，不包含本轮 0.4 适配，会被 DSH 0.4.0-alpha.1 以 `incompatible-version` 拒绝。GitHub 上仍只保留 `v1.1.3` Release（旧 v1.1.2、v1.1.1 Release 已清理，tags 保留）。
+- **2.0.0 已通过 GitHub Release 与 npm 双渠道发布**：正式 GitHub Release（非 draft / pre-release），tag 为 `v2.0.0`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v2.0.0 ；npm 包 `@aixineiar/dsh-usage-quota@2.0.0` 已发布，`dist-tags.latest` 指向 2.0.0（public）。`package.json`、`package-lock.json`、本文件与 [CHANGELOG.md](CHANGELOG.md) 的版本均为 2.0.0。**GitHub Release v2.0.0 与 npm 2.0.0 均已发布。** 2.0.0 适配 DSH `^0.4.0-alpha.1`（最低 `0.4.0-alpha.1`）。
+- **上一版 1.1.3 仍可通过 GitHub Release 与 npm 安装（适用于 DSH 0.3.x）**：正式 GitHub Release tag 为 `v1.1.3`，发布页为 https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3 ；npm 包 `@aixineiar/dsh-usage-quota@1.1.3` 已发布。**GitHub Release v1.1.3 与 npm 1.1.3 均已发布；npm 1.1.2 已弃用（deprecated）。** 1.1.3 声明 `engines.dsh=^0.3.0-rc.1`，不包含 0.4 适配，会被 DSH 0.4.0-alpha.1 以 `incompatible-version` 拒绝。GitHub 上仍保留 `v1.1.3` Release（旧 v1.1.2、v1.1.1 Release 已清理，tags 保留）。
 - **两个渠道的 1.1.3 制品逐字节一致**：文件名 `aixineiar-dsh-usage-quota-1.1.3.tgz`，大小 **362,037 字节**，SHA-256 `35a241cfe28a90ed5a7ae368ffcd203bf41e0eacac074341dd1366368fef09ec`（GitHub Release 另附同名 `.sha256` 附件；npm 上对应 `dist.integrity` 为 `sha512-fMU+rSGEIAAlGPqYfTUlBoctvQf05u8hP6KS5aAmJnnrFnFfLjxhEcp7Gnu8XapTVB+ZEdSrPucXIpjak1wbFw==`，`dist.shasum` 为 `6e813304d4b41d0aed3b12735c97c8c45a770610`）。
-- **npm 1.1.2 已弃用**：`npm deprecate` 消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.2 是旧制品（客户端注册名仍是旧的无 scope 值），不包含 1.1.3 的修复；DSH 0.3.x 用户请升级到 1.1.3，DSH 0.4.0-alpha.1 用户请使用 2.0.0 候选，不要再安装或使用 1.1.2。
-- **已发布字节不可变**：npm 上 1.1.3 的 tarball 与 GitHub Release 资产同字节；其内嵌的 README/CHANGELOG/DETAIL 是发布前快照（提交 `7de9f13`，反映当时 npm 尚未发布的状态），**npm 已发布字节无法更改**。仓库当前文档（本文件、[CHANGELOG.md](CHANGELOG.md)）已更新为 2.0.0 待发布候选；1.1.3 的已发布记录与不可变说明保留，后续 docs 提交与更新后的 GitHub Release 说明才是最新状态。
-- **已验证与未验证**：本轮在临时 `DSH_HOME` 与临时 profile 中用当前安装的 DSH 0.4.0-alpha.1 加载了 2.0.0 候选，并验证快照、模型清单及价格保存/读取 HTTP 路由；真实浏览器端到端与性能回归未在本轮执行。上一轮按授权完成的 1.1.3 发布、npm 1.1.2 弃用、旧 Release 清理以及推送 `main`/tag 保持不变；本轮没有执行提交、推送、打 tag 或发布。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。
+- **npm 1.1.2 已弃用**：`npm deprecate` 消息为 `旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`。1.1.2 是旧制品（客户端注册名仍是旧的无 scope 值），不包含 1.1.3 与 2.0.0 的修复；DSH 0.3.x 用户请升级到 1.1.3，DSH 0.4.0-alpha.1 用户请使用 2.0.0，不要再安装或使用 1.1.2。
+- **已发布字节不可变**：npm 上 2.0.0 的 tarball 内嵌文档是发布前的候选状态快照（当时尚未发布），**npm 已发布字节无法更改**；npm 上 1.1.3 的 tarball 与 GitHub Release 资产同字节，其内嵌的 README/CHANGELOG/DETAIL 同样是发布前快照（提交 `7de9f13`）。仓库当前文档（本文件、[CHANGELOG.md](CHANGELOG.md)）与更新后的 GitHub Release 说明才反映发布后的最新状态。
+- **已验证与未验证**：发布前已在临时 `DSH_HOME` 与临时 profile 中用安装的 DSH 0.4.0-alpha.1 加载 2.0.0 候选并验证快照、模型清单及价格保存/读取 HTTP 路由；真实浏览器端到端与性能回归未执行。CI（`.github/workflows/ci.yml`）只在 push / PR 上做只读校验，不发布。发布后状态由 `docs/RELEASING.md` 的流程与本地门禁核对。
 
 ## 界面预览
 
@@ -55,33 +55,25 @@ DeepSeek Harness（DSH）的用量与费用估算插件：按模型与会话汇�
 
 本仓库是一个 DSH 组合包（bundle），`package.json` 已声明 `dsh.bundle`，自带的 `cordis.patch.yml` 会插入 `usage-quota` 行。
 
-**从本地工作区安装（2.0.0 候选，仅适用于 DSH `^0.4.0-alpha.1`）**：2.0.0 是本地待发布候选，尚未对外发布；在隔离 profile 中直接添加本仓库目录：
+**从 npm 安装（2.0.0 已发布）**：在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）**，输入包名 `@aixineiar/dsh-usage-quota`（或带版本 `@aixineiar/dsh-usage-quota@2.0.0`），确认后安装。或使用 DSH CLI：
 
 ```sh
-dsh plugin --profile <profile> add <本仓库路径>
+dsh plugin --profile <profile> add @aixineiar/dsh-usage-quota@2.0.0
 ```
 
-2.0.0 尚未打 tag，请不要按 `v2.0.0` 检出；当前也没有可用于安装的 npm 版本。请保持独立验收与发布授权分离。
+npm 的 `latest` 为 2.0.0，适用于 DSH `^0.4.0-alpha.1`。仍在使用 DSH 0.3.x 的用户请安装 `@aixineiar/dsh-usage-quota@1.1.3`（1.1.2 已弃用，不要再安装 1.1.2）。
 
-**从 npm 安装（1.1.3 已发布）**：在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）**，输入包名 `@aixineiar/dsh-usage-quota`（或带版本 `@aixineiar/dsh-usage-quota@1.1.3`），确认后安装。或使用 DSH CLI：
+**从 GitHub Release v2.0.0 安装（可选，附 `.sha256` 校验）**：
 
-```sh
-dsh plugin --profile <profile> add @aixineiar/dsh-usage-quota@1.1.3
-```
-
-npm 的 `latest` 现为 1.1.3，适用于仍在使用 DSH 0.3.x 的用户；它不能用于 DSH 0.4.0-alpha.1。1.1.2 已被弃用（`npm deprecate` 消息：`旧版存在快照历史裁剪与客户端 ID 不匹配问题，请升级到 1.1.3`），不要再安装 1.1.2。npm 上 1.1.3 的 tarball 与 GitHub Release 资产逐字节一致，但 tarball 内嵌的 README/CHANGELOG 是发布前快照（见「发布状态」的不可变说明）。
-
-**从 GitHub Release v1.1.3 安装（可选，附 `.sha256` 校验；仅限 DSH 0.3.x）**：
-
-1. 打开 [GitHub Release v1.1.3](https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v1.1.3)，下载 `aixineiar-dsh-usage-quota-1.1.3.tgz` 与 `aixineiar-dsh-usage-quota-1.1.3.tgz.sha256`。
+1. 打开 [GitHub Release v2.0.0](https://github.com/Aixineiar/dsh-usage-quota/releases/tag/v2.0.0)，下载 `aixineiar-dsh-usage-quota-2.0.0.tgz` 与 `aixineiar-dsh-usage-quota-2.0.0.tgz.sha256`。
 2. 校验并解压（得到 `package/` 目录）：
 
 ```sh
-sha256sum -c aixineiar-dsh-usage-quota-1.1.3.tgz.sha256
-tar -xzf aixineiar-dsh-usage-quota-1.1.3.tgz
+sha256sum -c aixineiar-dsh-usage-quota-2.0.0.tgz.sha256
+tar -xzf aixineiar-dsh-usage-quota-2.0.0.tgz
 ```
 
-Windows 可用 `certutil -hashfile aixineiar-dsh-usage-quota-1.1.3.tgz SHA256` 对照 `.sha256` 文件里的值。
+Windows 可用 `certutil -hashfile aixineiar-dsh-usage-quota-2.0.0.tgz SHA256` 对照 `.sha256` 文件里的值。
 
 3. 在 DSH 侧栏的 **插件（Plugins）** 页点 **添加插件（Add plugin）** 并选中解压出的 `package` 目录，或执行 DSH CLI：
 
@@ -89,18 +81,16 @@ Windows 可用 `certutil -hashfile aixineiar-dsh-usage-quota-1.1.3.tgz SHA256` �
 dsh plugin --profile <profile> add <解压出的 package 目录>
 ```
 
-**从源码安装已发布 1.1.3（开发或固定检出；仅限 DSH 0.3.x）**：克隆本仓库并检出 `v1.1.3` 标签后，在插件页选择本仓库目录，或执行 DSH CLI：
+**从源码安装（开发或固定检出）**：克隆本仓库并检出 `v2.0.0` 标签后，在插件页选择本仓库目录，或执行 DSH CLI：
 
 ```sh
-git clone --branch v1.1.3 https://github.com/Aixineiar/dsh-usage-quota.git
+git clone --branch v2.0.0 https://github.com/Aixineiar/dsh-usage-quota.git
 dsh plugin --profile <profile> add <本仓库路径>
 ```
 
 安装与运行插件不需要 `npm install`；`npm ci` 只用于本地开发与门禁（安装 ESLint 及其锁定的开发依赖）。
 
-> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。npm 上的 1.1.2 已弃用；当前 `latest` 为已发布的 1.1.3（仅限 DSH 0.3.x）。2.0.0 尚未发布到 npm，请勿尝试按 2.0.0 安装。
-
-启用后，侧栏页脚会出现 **用量额度** 入口；点击可打开用量页，页头右侧的 **价格设置** 可进入价格页。
+> 请使用带 scope 的包名 `@aixineiar/dsh-usage-quota`。npm 上无 scope 的同名 `dsh-usage-quota` 属于其他维护者，不是本项目。当前 npm `latest` 为 2.0.0（适用于 DSH `^0.4.0-alpha.1`）；DSH 0.3.x 用户请使用 1.1.3。npm 上的 1.1.2 已弃用，不要再安装。
 
 ## 使用方式
 
